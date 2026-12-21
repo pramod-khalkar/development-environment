@@ -250,6 +250,9 @@ On macOS, the profile also adds Docker Desktop's CLI directory when Docker
 Desktop is present. Optional aliases remain inactive until their commands are
 available in `PATH`.
 
+If no editor is already configured, the profile defaults both `EDITOR` and
+`VISUAL` to Vim.
+
 Uninstall is safe by default. It does not remove system packages, existing
 Oh My Zsh/TPM directories, or installer backups. The explicit `--purge`
 option removes only Oh My Zsh and TPM directories created by this installer,

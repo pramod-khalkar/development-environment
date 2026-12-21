@@ -9,3 +9,7 @@ export PATH="$HOME/.local/bin:$PATH"
 if [[ -d "/Applications/Docker.app/Contents/Resources/bin" ]]; then
   export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
 fi
+
+# Keep a user's existing editor preference; otherwise default CLI editors to Vim.
+export EDITOR="${EDITOR:-vim}"
+export VISUAL="${VISUAL:-$EDITOR}"

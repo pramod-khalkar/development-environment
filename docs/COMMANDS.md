@@ -52,6 +52,7 @@ not silently report success before their implementation is added.
 
 Common aliases are defined in `shell/aliases.zsh`. They include Git, shell,
 Vim, Tmux, Docker, and Podman shortcuts when their commands are available.
+Aliases are created only when the name is not already defined by the user.
 
 Git shortcuts include:
 
@@ -59,14 +60,85 @@ Git shortcuts include:
 gs              # git status
 g               # git
 gc "message"    # git commit -m "message"
+gcd             # git checkout develop
+gcm             # git checkout master
+```
+
+The cross-platform file-manager shortcut is selected when Zsh starts:
+
+```zsh
+exp .             # open the current directory
+exp "$HOME"       # open another path
+```
+
+It uses `explorer.exe` on WSL, `open` on macOS, and `xdg-open` on Linux.
+
+Clipboard-compatible aliases are also available when a supported clipboard
+utility is installed:
+
+```zsh
+printf '%s' "hello" | pbcopy
+pbpaste
+```
+
+These use native `pbcopy`/`pbpaste` on macOS, WSL clipboard commands on WSL,
+and Wayland or X11 clipboard utilities on Linux.
+
+Docker shortcuts include:
+
+```zsh
+d                   # docker
+dc                  # docker compose
+dml                 # docker image ls
+dcl                 # docker container ls
+dclg                # docker compose logs
+dcps                # docker compose ps
+ds                  # docker ps
+dp                  # docker pull
+```
+
+Kubernetes and Azure shortcuts are added when their CLIs are installed:
+
+```zsh
+k                   # kubectl
+klist               # kubectl config get-contexts
+azl                 # az login
 ```
 
 Functions are defined in `shell/functions.zsh`, including:
 
 - `servefilesAt`
+- `download`, which changes to the user's Downloads directory
+- `copyip`, which detects the local IP on macOS, Linux, and WSL and copies it
+  using the available clipboard utility
+- `idea`, which opens IntelliJ IDEA through the platform-appropriate command
+- `adb`, when Android SDK tools are available through `PATH`, environment
+  variables, or a supported SDK location
 - `mci`
 - `mcc`
+- `mc`
+- `mcp`
+- `mdt`
 - Docker helper functions when Docker is available
+
+Docker helpers include:
+
+```zsh
+dmi "image-name"   # Open a shell and remove the container after exit
+dmb "image-name"   # Build an image
+dmd "image-name"   # Remove an image
+```
+
+The Maven functions use `./mvnw` when the current project provides it and
+otherwise use `mvn` from `PATH`.
+
+All functions support `-h` and `--help`, for example:
+
+```bash
+copyip --help
+mcp -h
+dmi --help
+```
 
 Optional aliases are evaluated every time Zsh starts or `.zshrc` is sourced.
 Therefore, manually installing a supported tool later and running
@@ -87,3 +159,6 @@ The installer manages:
 
 Existing shell files receive one marked source block. Existing configuration
 is backed up before links or managed blocks are changed.
+
+When unset, `EDITOR` and `VISUAL` default to `vim`. Existing editor
+preferences are preserved.
