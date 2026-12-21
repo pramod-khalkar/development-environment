@@ -111,6 +111,65 @@ The installer checks the platform and existing prerequisites, installs only
 missing required tools, backs up files before changing them, links the active
 configuration, and runs verification.
 
+### What to expect from `./install.sh`
+
+When run on an existing Zsh installation, the installer does not replace the
+whole shell configuration. It adds one managed block to each file if that
+block is not already present:
+
+```zsh
+# BEGIN pramod-khalkar-dev-tools
+if [[ -r "<CONFIGURATION-LINK>/shell/zshrc" ]]; then
+  source "<CONFIGURATION-LINK>/shell/zshrc"
+fi
+# END pramod-khalkar-dev-tools
+```
+
+The same block is added to `~/.zprofile`, with `shell/zprofile` as the source
+file. `<CONFIGURATION-LINK>` is replaced with the installed machine's
+configuration path, such as `/Users/<your-user>/.config/pramod-khalkar-dev-tools`
+or `/home/<your-user>/.config/pramod-khalkar-dev-tools`. Existing
+`.zshrc` and `.zprofile` content remains in place, and a backup is created
+before an existing file is changed.
+
+The installation flow is:
+
+```text
+./install.sh
+  |
+  |-- detect macOS or Ubuntu/WSL
+  |-- show the installation plan and ask for confirmation
+  |-- install missing packages with Homebrew or apt
+  |-- reuse or install Oh My Zsh, Zsh plugins, and TPM
+  |-- create the configuration link
+  |-- add the managed blocks to .zshrc and .zprofile
+  |-- link Vim, IdeaVim, Tmux, and custom commands
+  |-- install declared Tmux plugins
+  |-- record state and run doctor verification
+  `-- print customization locations
+```
+
+When a new Zsh session starts, `.zprofile` loads the repository environment
+configuration and `.zshrc` loads plugins, aliases, functions, and optional
+features:
+
+```text
+Zsh startup
+  |-- .zprofile -> shell/zprofile
+  `-- .zshrc
+        |-- shell/plugins.zsh
+        |-- shell/aliases.zsh
+        |-- shell/functions.zsh
+        `-- shell/optional/java.zsh
+```
+
+Run this after installation to activate the configuration in the current
+terminal:
+
+```bash
+source ~/.zshrc
+```
+
 Install Java as an optional feature:
 
 ```bash
@@ -211,6 +270,11 @@ The installer manages:
 Existing shell files are preserved. The installer adds one marked source block
 instead of replacing the complete file. Existing files are backed up before
 links or managed blocks are changed.
+
+Running the installer again is idempotent: it does not duplicate managed
+blocks, recreates already-correct links unnecessarily, and reuses tools that
+are already installed. Existing user aliases are not overwritten by managed
+aliases.
 
 Optional aliases are evaluated whenever Zsh starts or when this is run:
 
