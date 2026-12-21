@@ -1,119 +1,409 @@
-# Guide to setup work development environment
+# pramod-khalkar-dev-tools
 
-## VIM setup
+Portable command-line development environment configuration for macOS, Ubuntu,
+and Ubuntu under WSL.
 
-### Directory structure
+This repository manages Zsh, Vim, Tmux, fzf, ripgrep, custom commands, and
+optional Java setup. The previous repository layout is preserved under
+[`backup/`](backup/) and is not used by the installer.
 
-1.  `~/.vimrc` = This is use to store primary configurations
-2.  `~/.vim/` = vim related files plug-ins, colors schemes and other config data
-3.  `~/.viminfo` = this is use to store data for sessions like command history, marks etc.
+## Prerequisites
 
-### Create .vimrc & .ideavimrc if not available in $HOME (~/) directory and copy vimrc or ideavimrc in respective files
+Before running the installer, the machine must have:
 
-### For plugin management we are using "vim plug" manager. note below basic useful commands
+- macOS, Ubuntu, or Ubuntu under WSL
+- A working terminal
+- Bash, which is included on supported systems
+- Internet access
+- Permission to install packages
+  - Homebrew may request an administrator password on macOS.
+  - `sudo` access is required for Ubuntu/WSL package installation.
 
-1. PlugInstall - To insatll new added plugin
-2. PlugUpdate - To update existing plugin to latest
+Git is one of the tools installed by this project, but Git is also needed to
+clone this repository. If Git is not available yet, either install Git using
+the operating system's bootstrap method or download the repository as a ZIP
+file and extract it.
 
-### Java code completion
+### If Git or curl is missing
 
-- Make sure you have nodeJS ≥ 8.0, or else download it via the command below
-  `curl -sL install-node.now.sh | sh`
-- Install yarn
-  `curl --compressed -o- -L https://yarnpkg.com/install.sh | bash`
-- Clone COC repo
+#### Ubuntu or WSL
 
-  ```shell
-  cd ~/.vim/pack/coc/start
-  git clone https://github.com/neoclide/coc.nvim.git --depth=1
-  cd ~/.vim/pack/coc/start/coc.nvim
-  yarn install or npm install
+Install the small bootstrap set first:
 
-  ```
-
-- Add Plugin for COC. Open `~/.vimrc` in editor and add the lines below
-
-  ```shell
-  call plug#begin()
-  Plug 'neoclide/coc.nvim', {'do': { -> coc#util#install()}}
-  call plug#end()
-
-  ```
-
-- Open VIM and use command `:PlugInstall` : will install COC
-- Install COC extension for java langugage Java langugage server , similar we can install other language extension to support
-- command to be note `:CocInstall` coc-java
-
-### File type specific vim setup
-
-1. Create directory `"~/.vim/ftplugin"`
-2. Create files like below for respective file type setup
-   a. java - java.vim
-   b. python - python.vim
-   c. markdown - markdown.vim
-
-### Color scheme setup
-
-1. Create directory `"~/.vim/colors"`
-2. download color scheme here like `curl -o molokai.vim "https://raw.githubusercontent.com/tomasr/molokai/master/colors/molokai.vim`
-3. Set like in vimrc `"colorscheme molokai"`
-
-### How to install devicons fonts
-
-1. create directory ~/.fonts
-2. download font from `https://www.nerdfonts.com/font-downloads` currently it is `https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/DejaVuSansMono.zip`
-3. unzip with command `unzip DejaVuSansMono.zip` and move unzip files to `~/.fonts` directory
-4. Need to build cache with `fc-cache fv` command but not sure working of this command
-
-### Installing fuzzy finder
-
-1. Install binaries using below details
-
-```shell
- https://github.com/junegunn/fzf
- brew install fzf
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl ca-certificates
 ```
 
-2. Then add plugin in vimrc file
+Then clone and install:
 
-### IMP links
+```bash
+git clone https://github.com/pramod-khalkar/development-environment.git
+cd development-environment
+./install.sh
+```
 
-[java complete video link](https://www.youtube.com/watch?v=ssmFzoZS2G8)
+#### macOS
 
-[vim basic configuration video tutorial](https://www.youtube.com/watch?v=yUU12SqX_sY)
+macOS normally includes `curl`. If Git is unavailable, install Apple's
+Command Line Tools:
 
-[vim plug manager vim-plug](https://github.com/junegunn/vim-plug)
+```bash
+xcode-select --install
+```
 
-[YouCompleteMe code completion engine for vim, Need compilation of code](https://github.com/ycm-core/YouCompleteMe)
+After the installation completes:
 
-[Font library](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/Hack)
+```bash
+git clone https://github.com/pramod-khalkar/development-environment.git
+cd development-environment
+./install.sh
+```
 
-[icon configuration](https://github.com/ryanoasis/vim-devicons/wiki/Installation)
+#### Neither Git nor curl is available
 
-[code completion config article](https://medium.com/@rohmanhakim/how-to-set-up-code-completion-for-vim-in-macos-9766dd459385)
+Download the repository ZIP from GitHub using a browser, extract it, open a
+terminal in the extracted directory, and run:
 
-[Java code completion engine library](https://github.com/neoclide/coc-java)
+```bash
+./install.sh
+```
 
-[java code debug configuration](https://github.com/dansomething/coc-java-debug/blob/master/README.md)
+The installer then installs Git and the remaining supported development tools
+through the platform package manager.
 
-[key mapping configuration](https://dev.to/mr_destructive/vim-keymapping-guide-3olb)
+The installer obtains the remaining required tools through:
 
-[java code completion](https://github.com/artur-shaik/vim-javacomplete2)
+| Platform | Package manager |
+| --- | --- |
+| macOS | Homebrew |
+| Ubuntu/WSL | apt |
 
-## Terminal(Shell) setup
+The installer itself installs Git, Zsh, Vim, Tmux, fzf, ripgrep, Oh My Zsh,
+Zsh plugins, TPM, and the repository custom commands. Java is installed only
+when `--with-java` is specified.
 
-1. Copy bashrc content in your respective shell file (if not present then create it)
+## Quick start
 
-## For beginner setup guide
+From the repository directory:
 
-### Terminal guide 
-[Click here](./terminal/README.md) for nvim guide
-### Nvim guide 
-[Click here](./nvim/README.md) for nvim guide
-### tmux guide 
-[Click here](./tmux/README.md) for tmux guide
+```bash
+./install.sh
+```
 
-[Reference guide](https://github.com/josean-dev/dev-environment-files)
-### Other helpful links
+For a new machine:
 
-[LSP servers](https://github.com/williamboman/mason-lspconfig.nvim)
+```bash
+git clone https://github.com/pramod-khalkar/development-environment.git
+cd development-environment
+./install.sh
+source ~/.zshrc
+./install.sh doctor
+```
+
+Review the planned changes first when needed:
+
+```bash
+./install.sh --dry-run --yes
+```
+
+The installer checks the platform and existing prerequisites, installs only
+missing required tools, backs up files before changing them, links the active
+configuration, and runs verification.
+
+Install Java as an optional feature:
+
+```bash
+./install.sh --with-java --java-version 21
+```
+
+Preview changes without modifying the machine:
+
+```bash
+./install.sh --dry-run
+```
+
+## Installer commands
+
+```bash
+./install.sh --help
+./install.sh status
+./install.sh doctor
+./install.sh update
+./install.sh rollback
+./install.sh uninstall
+./install.sh uninstall --purge
+```
+
+| Command | Purpose |
+| --- | --- |
+| `--help` | Display all options |
+| `--dry-run` | Show planned changes without modifying the machine |
+| `status` | Show installed version, state, and managed paths |
+| `doctor` | Verify required tools and configuration |
+| `update` | Re-run the safe, idempotent installation flow |
+| `rollback` | Restore the most recent configuration backup |
+| `uninstall` | Remove managed links, custom-command links, and shell blocks |
+| `uninstall --purge` | Also remove ownership-marked setup directories and state after confirmation |
+
+See [`docs/COMMANDS.md`](docs/COMMANDS.md) for the complete command, alias,
+function, and managed-file reference.
+
+## Isolated Ubuntu testing
+
+Docker can open a disposable Ubuntu shell with this repository mounted at
+`/workspace`:
+
+```bash
+./scripts/dev-environment-test-shell.sh
+```
+
+Inside the container, run:
+
+```bash
+./install.sh --dry-run --yes
+./install.sh --yes
+./install.sh doctor
+./install.sh status
+./install.sh uninstall
+```
+
+The container is removed when the shell exits. Host configuration files and
+host-installed packages are not used by the container test.
+
+## Installed components
+
+### Required
+
+- Git
+- Zsh
+- Oh My Zsh
+- `zsh-autosuggestions`
+- `zsh-syntax-highlighting`
+- `zsh-autopair`
+- Vim
+- Tmux
+- Tmux Plugin Manager
+- fzf
+- ripgrep
+- Repository custom commands
+
+### Optional
+
+- Java SDK through `--with-java`
+
+Future feature flags may support additional tools, but unsupported flags fail
+explicitly rather than silently skipping work.
+
+## Configuration behavior
+
+The installer manages:
+
+```text
+~/.zshrc
+~/.zprofile
+~/.vimrc
+~/.ideavimrc
+~/.tmux.conf
+~/.local/bin/*
+```
+
+Existing shell files are preserved. The installer adds one marked source block
+instead of replacing the complete file. Existing files are backed up before
+links or managed blocks are changed.
+
+Optional aliases are evaluated whenever Zsh starts or when this is run:
+
+```bash
+source ~/.zshrc
+```
+
+Therefore, manually installing a supported command later activates its
+conditional aliases without rerunning the installer.
+
+## Where to add customizations
+
+| Customization | File or directory |
+| --- | --- |
+| Common aliases | `shell/aliases.zsh` |
+| Shell functions | `shell/functions.zsh` |
+| Zsh plugins and Oh My Zsh loading | `shell/plugins.zsh` |
+| Environment variables and PATH | `shell/zprofile` |
+| Optional feature shell logic | `shell/optional/` |
+| Main Zsh loader | `shell/zshrc` |
+| Vim settings and vim-plug plugins | `vim/.vimrc` |
+| Filetype-specific Vim settings | `vim/vim/ftplugin/` |
+| Tmux settings and TPM plugins | `tmux/.tmux.conf` |
+| Executable custom commands | `custom-commands/` |
+
+After changing shell aliases, functions, or environment configuration, apply
+the changes to the current Zsh session with:
+
+```bash
+source ~/.zshrc
+```
+
+New executable files placed in `custom-commands/` are linked into
+`~/.local/bin/` the next time the installer runs.
+
+On macOS, the profile also adds Docker Desktop's CLI directory when Docker
+Desktop is present. Optional aliases remain inactive until their commands are
+available in `PATH`.
+
+Uninstall is safe by default. It does not remove system packages, existing
+Oh My Zsh/TPM directories, or installer backups. The explicit `--purge`
+option removes only Oh My Zsh and TPM directories created by this installer,
+when ownership was recorded, and removes installer state/backups. System
+packages remain installed.
+
+## Where files are stored
+
+There are three different locations to understand:
+
+### 1. Repository checkout
+
+This is the directory created when you clone the repository. The installer
+uses this directory as the source of the configuration files.
+
+Example:
+
+```text
+/Users/<your-user>/development-environment
+```
+
+### 2. Active configuration link
+
+The installer creates this link:
+
+```text
+~/.config/pramod-khalkar-dev-tools
+```
+
+It points to the repository checkout. Zsh loads the configuration through this
+link, so updates to the repository become available after restarting Zsh or
+running `source ~/.zshrc`.
+
+### 3. Installer state and backups
+
+The installer stores its version record, platform record, installation history,
+and backups here:
+
+```text
+~/.local/state/pramod-khalkar-dev-tools/
+```
+
+System packages are installed by Homebrew on macOS or apt on Ubuntu/WSL.
+They are not copied into the repository or the configuration directory.
+
+## Files managed in your home directory
+
+The installer manages these files and directories:
+
+```text
+~/.zshrc                 Loads the repository shell configuration
+~/.zprofile              Loads the repository environment setup
+~/.vimrc                 Link to the repository Vim configuration
+~/.ideavimrc             Link to the repository IdeaVim configuration
+~/.tmux.conf             Link to the repository Tmux configuration
+~/.local/bin/            Links to executable custom commands
+~/.oh-my-zsh/            Oh My Zsh and its configured plugins
+~/.tmux/plugins/tpm/     Tmux Plugin Manager
+```
+
+Existing `.zshrc` and `.zprofile` content is retained. The installer adds one
+marked `pramod-khalkar-dev-tools` source block and creates a backup before
+changing an existing managed file.
+
+## Repository map
+
+```text
+install.sh              Main installer and maintenance commands
+uninstall.sh            Convenience wrapper for uninstall
+VERSION                 Current setup release
+CHANGELOG.md            Release history
+packages/               Core and optional package definitions
+shell/                  Zsh configuration, aliases, and functions
+vim/                    Vim and IdeaVim configuration
+tmux/                   Tmux configuration
+custom-commands/        Executable commands linked into ~/.local/bin
+lib/                    Installer support modules
+tests/                  Installer tests
+scripts/                Disposable testing helpers
+docs/                   Detailed documentation
+backup/                 Archived previous repository layout
+```
+
+## Documentation
+
+- [`docs/INSTALLATION.md`](docs/INSTALLATION.md) - installation and options
+- [`docs/COMMANDS.md`](docs/COMMANDS.md) - commands, aliases, and functions
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - design and responsibilities
+- [`docs/TMUX.md`](docs/TMUX.md) - Tmux keys, plugins, and sessions
+- [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md) - updates, rollback, uninstall, and releases
+- [`docs/PLATFORM-SUPPORT.md`](docs/PLATFORM-SUPPORT.md) - supported platforms
+- [`docs/TESTING.md`](docs/TESTING.md) - testing and idempotency checks
+- [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) - recovery guidance
+
+Vim continues to use the vim-plug bootstrap inside
+[`vim/.vimrc`](vim/.vimrc). Tmux continues to use TPM as declared in
+[`tmux/.tmux.conf`](tmux/.tmux.conf).
+
+## Developer and maintainer guide
+
+Use the active top-level directories for all new work. Treat `backup/` as
+read-only historical material.
+
+### Adding a new required tool
+
+1. Add the macOS package to `packages/Brewfile`.
+2. Add the Ubuntu package name to `packages/ubuntu-packages.txt`.
+3. Add verification to `install.sh doctor`.
+4. Update the required-tools list in this README.
+5. Update `docs/INSTALLATION.md` and `docs/PLATFORM-SUPPORT.md`.
+6. Add or update installer tests.
+
+### Adding an optional tool or feature
+
+1. Add a dedicated flag in `install.sh`, such as `--with-example`.
+2. Keep its package installation in the platform-specific installer branch.
+3. Put feature-specific shell logic in `shell/optional/`.
+4. Make aliases and functions conditional on command or path availability.
+5. Record selected feature state under
+   `~/.local/state/pramod-khalkar-dev-tools/`.
+6. Document the flag, platform behavior, and verification output.
+
+Unsupported future flags must fail explicitly until implemented.
+
+### Adding shell customizations
+
+- Shared aliases belong in `shell/aliases.zsh`.
+- Shared functions belong in `shell/functions.zsh`.
+- Plugin loading belongs in `shell/plugins.zsh`.
+- PATH and environment setup belongs in `shell/zprofile`.
+- Do not add machine-specific absolute paths without a platform or
+  availability check.
+
+### Updating the installer
+
+Preserve these behaviors:
+
+- Existing user files are backed up before changes.
+- Re-running the installer is idempotent.
+- Existing managed shell blocks are not duplicated.
+- Missing optional tools do not fail core installation.
+- `doctor` reports required failures separately from optional warnings.
+- `rollback` does not remove system packages automatically.
+
+### Releasing a change
+
+For setup behavior changes:
+
+1. Bump `VERSION`.
+2. Update `CHANGELOG.md`.
+3. Update affected documentation.
+4. Add focused Bats coverage where behavior changed.
+5. Run syntax checks, tests, and a dry run.
+
+Vim plugin lifecycle remains in `vim/.vimrc` through vim-plug. Tmux plugin
+declarations remain in `tmux/.tmux.conf` through TPM; do not move either
+lifecycle into unrelated installer code.

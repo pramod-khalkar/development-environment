@@ -1,0 +1,6 @@
+brew "git"
+brew "zsh"
+brew "vim"
+brew "tmux"
+brew "fzf"
+brew "ripgrep"

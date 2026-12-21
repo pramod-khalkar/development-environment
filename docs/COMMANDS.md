@@ -1,0 +1,81 @@
+# Command reference
+
+## Installation
+
+```bash
+./install.sh
+./install.sh --minimal
+./install.sh --dry-run
+./install.sh --yes
+```
+
+The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
+plugins, Vim, Tmux, TPM, fzf, ripgrep, and executable custom commands.
+
+## Optional features
+
+Java is currently the only implemented optional feature:
+
+```bash
+./install.sh --with-java
+./install.sh --with-java --java-version 21
+```
+
+Future feature flags such as `--with-containers` and
+`--with-cloud-tools` are reserved but currently fail explicitly. They must
+not silently report success before their implementation is added.
+
+## Maintenance
+
+```bash
+./install.sh status
+./install.sh doctor
+./install.sh update
+./install.sh rollback
+./install.sh uninstall
+./install.sh uninstall --purge
+```
+
+- `status` displays the repository, installed version, configuration path,
+  state path, and last installation record.
+- `doctor` checks required commands, optional Java, managed links, Oh My Zsh,
+  TPM, and Zsh syntax.
+- `update` repeats the idempotent installation flow.
+- `rollback` restores the newest recorded backup.
+- `uninstall` removes repository-managed links and shell source blocks but
+  does not remove system packages or user plugin directories.
+- `uninstall --purge` additionally removes ownership-marked Oh My Zsh/TPM
+  directories and installer state/backups after confirmation. System packages
+  remain installed.
+
+## Shell aliases and functions
+
+Common aliases are defined in `shell/aliases.zsh`. They include Git, shell,
+Vim, Tmux, Docker, and Podman shortcuts when their commands are available.
+
+Functions are defined in `shell/functions.zsh`, including:
+
+- `servefilesAt`
+- `mci`
+- `mcc`
+- Docker helper functions when Docker is available
+
+Optional aliases are evaluated every time Zsh starts or `.zshrc` is sourced.
+Therefore, manually installing a supported tool later and running
+`source ~/.zshrc` activates its aliases without rerunning the installer.
+
+## Configuration locations
+
+The installer manages:
+
+```text
+~/.zshrc
+~/.zprofile
+~/.vimrc
+~/.ideavimrc
+~/.tmux.conf
+~/.local/bin/*
+```
+
+Existing shell files receive one marked source block. Existing configuration
+is backed up before links or managed blocks are changed.

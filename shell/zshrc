@@ -1,0 +1,17 @@
+export PRAMOD_KHALKAR_DEV_TOOLS_HOME="${PRAMOD_KHALKAR_DEV_TOOLS_HOME:-$HOME/.config/pramod-khalkar-dev-tools}"
+
+if [[ -r "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/plugins.zsh" ]]; then
+  source "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/plugins.zsh"
+fi
+
+if [[ -r "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/aliases.zsh" ]]; then
+  source "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/aliases.zsh"
+fi
+
+if [[ -r "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/functions.zsh" ]]; then
+  source "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/functions.zsh"
+fi
+
+if [[ -r "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/optional/java.zsh" ]]; then
+  source "$PRAMOD_KHALKAR_DEV_TOOLS_HOME/shell/optional/java.zsh"
+fi
