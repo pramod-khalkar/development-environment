@@ -4,6 +4,7 @@ alias tmuxconfig='vi ~/.tmux.conf'
 alias reload='source ~/.zshrc'
 alias gs='git status'
 alias g='git'
+alias gc='git commit -m'
 alias c='clear'
 alias ls='ls -a'
 if (( $+commands[copilot] )); then

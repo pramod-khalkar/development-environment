@@ -1,4 +1,4 @@
-# pramod-khalkar-dev-tools
+# DEVELOPMENT TOOLS
 
 Portable command-line development environment configuration for macOS, Ubuntu,
 and Ubuntu under WSL.

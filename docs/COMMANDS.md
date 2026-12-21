@@ -53,6 +53,14 @@ not silently report success before their implementation is added.
 Common aliases are defined in `shell/aliases.zsh`. They include Git, shell,
 Vim, Tmux, Docker, and Podman shortcuts when their commands are available.
 
+Git shortcuts include:
+
+```zsh
+gs              # git status
+g               # git
+gc "message"    # git commit -m "message"
+```
+
 Functions are defined in `shell/functions.zsh`, including:
 
 - `servefilesAt`
