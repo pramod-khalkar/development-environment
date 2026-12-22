@@ -17,6 +17,8 @@ Run shell syntax checks:
 ```bash
 bash -n install.sh
 bash -n uninstall.sh
+bash -n lib/validation.sh
+bash -n scripts/dev-environment-test-shell.sh
 zsh -n shell/zshrc
 zsh -n shell/zprofile
 zsh -n shell/plugins.zsh
@@ -43,6 +45,18 @@ Run one Bats test:
 bats tests/installer.bats -f "installer help is available"
 bats tests/installer.bats -f "installer rejects unsupported future features"
 ```
+
+For an isolated Ubuntu/WSL-style check, use the disposable Docker shell:
+
+```bash
+./scripts/dev-environment-test-shell.sh
+```
+
+Inside the container, prefer `./install.sh --dry-run --yes` before any real
+installation, then use `./install.sh --yes`, `./install.sh doctor`,
+`./install.sh status`, and `./install.sh uninstall` to exercise the lifecycle.
+Run the installation twice when checking idempotency; the second run must not
+duplicate managed shell blocks or create unnecessary backups.
 
 The installer supports a non-destructive preview:
 
@@ -88,6 +102,11 @@ the main installer unless the project design is intentionally changed.
 Tmux continues to use TPM. Its prefix is `Ctrl-a`; plugin declarations and
 clipboard fallback behavior live in `tmux/.tmux.conf`.
 
+`lib/validation.sh` contains command-check helpers used by the installer
+verification flow. `scripts/dev-environment-test-shell.sh` builds the
+repository's `Dockerfile` and mounts the checkout into an Ubuntu 24.04
+container; it is the supported disposable integration environment.
+
 ## Key repository conventions
 
 - Keep the root `.gitignore` at the repository root.
@@ -109,6 +128,10 @@ clipboard fallback behavior live in `tmux/.tmux.conf`.
   platform branches of `install.sh`; do not assume macOS paths on Ubuntu/WSL.
 - Preserve the macOS `pbcopy` Tmux behavior while retaining the configured
   fallback for systems without `pbcopy`.
+- Keep shell aliases and functions conditional on command availability, and
+  preserve user-defined aliases by using the existing guarded-alias pattern.
+- Keep Maven helpers in `shell/functions.zsh` using `./mvnw` when present and
+  falling back to `mvn`; do not make Maven a required installer dependency.
 - Add user-facing setup behavior to the relevant file under `docs/` and link
   it from the root `README.md`.
 - Keep the branding exactly as `pramod-khalkar-dev-tools` in installer output,
