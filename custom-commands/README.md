@@ -1,4 +1,4 @@
-This directory contains custom written commands to perform tasks.commands can be written in any language.
+# Custom commands
 
-Scipts written in following langauges as of now
-1. Python
+Executable files in this directory are linked into `~/.local/bin` by the
+installer. Add that directory to `PATH` through the managed Zsh profile.
