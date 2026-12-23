@@ -12,6 +12,27 @@
 The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
 plugins, Vim, Tmux, TPM, fzf, ripgrep, and executable custom commands.
 
+## Repository command scripts
+
+Executable scripts in `bin/` are linked to `~/.local/bin/` during installation.
+For example:
+
+```text
+bin/jsoncheck  ->  ~/.local/bin/jsoncheck
+```
+
+Only regular executable files are linked. To add a command, create a file in
+`bin/`, make it executable with `chmod +x bin/my-command`, and rerun:
+
+```bash
+./install.sh --yes
+```
+
+Keep command scripts dependency-light and compatible with macOS, Ubuntu, and
+WSL when possible. The installer does not add `bin/` itself to `PATH`; it
+manages the links in `~/.local/bin/`, which should already be on the user's
+PATH through the managed shell profile.
+
 ## Optional features
 
 Java is currently the only implemented optional feature:

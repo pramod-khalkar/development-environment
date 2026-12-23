@@ -311,7 +311,7 @@ install_configuration() {
   link_file "$ROOT/tmux/.tmux.conf" "$HOME/.tmux.conf"
 
   local command_file
-  for command_file in "$ROOT"/custom-commands/*; do
+  for command_file in "$ROOT"/bin/*; do
     [[ -f "$command_file" && -x "$command_file" ]] || continue
     link_file "$command_file" "$HOME/.local/bin/$(basename "$command_file")"
   done
@@ -399,7 +399,7 @@ uninstall() {
   remove_managed_link "$HOME/.ideavimrc" "$ROOT/vim/.ideavimrc"
   remove_managed_link "$HOME/.tmux.conf" "$ROOT/tmux/.tmux.conf"
   local command_file
-  for command_file in "$ROOT"/custom-commands/*; do
+  for command_file in "$ROOT"/bin/*; do
     [[ -f "$command_file" ]] || continue
     remove_managed_link "$HOME/.local/bin/$(basename "$command_file")" "$command_file"
   done
@@ -451,7 +451,7 @@ Customization locations
   Vim and vim-plug:     $CONFIG_LINK/vim/.vimrc
   Vim filetype rules:   $CONFIG_LINK/vim/vim/ftplugin/
   Tmux and TPM:         $CONFIG_LINK/tmux/.tmux.conf
-  Custom commands:      $CONFIG_LINK/custom-commands/
+  Executable commands:  $CONFIG_LINK/bin/
   Custom command PATH:  $HOME/.local/bin/
 
 After shell changes, reload the current session with:

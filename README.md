@@ -4,8 +4,7 @@ Portable command-line development environment configuration for macOS, Ubuntu,
 and Ubuntu under WSL.
 
 This repository manages Zsh, Vim, Tmux, fzf, ripgrep, custom commands, and
-optional Java setup. The previous repository layout is preserved under
-[`backup/`](backup/) and is not used by the installer.
+optional Java setup.
 
 ## Prerequisites
 
@@ -298,7 +297,7 @@ conditional aliases without rerunning the installer.
 | Vim settings and vim-plug plugins | `vim/.vimrc` |
 | Filetype-specific Vim settings | `vim/vim/ftplugin/` |
 | Tmux settings and TPM plugins | `tmux/.tmux.conf` |
-| Executable custom commands | `custom-commands/` |
+| Executable commands | `bin/` |
 
 After changing shell aliases, functions, or environment configuration, apply
 the changes to the current Zsh session with:
@@ -307,8 +306,13 @@ the changes to the current Zsh session with:
 source ~/.zshrc
 ```
 
-New executable files placed in `custom-commands/` are linked into
-`~/.local/bin/` the next time the installer runs.
+New executable files placed in `bin/` are linked into `~/.local/bin/` the next
+time the installer runs. Keep scripts portable across macOS, Ubuntu, and WSL,
+make them executable, and give each command a concise user-facing name.
+
+The installer links only regular executable files from `bin/`; README files and
+non-executable files are ignored. The target command name is the source
+filename, so `bin/jsoncheck` becomes `~/.local/bin/jsoncheck`.
 
 On macOS, the profile also adds Docker Desktop's CLI directory when Docker
 Desktop is present. Optional aliases remain inactive until their commands are
@@ -392,12 +396,11 @@ packages/               Core and optional package definitions
 shell/                  Zsh configuration, aliases, and functions
 vim/                    Vim and IdeaVim configuration
 tmux/                   Tmux configuration
-custom-commands/        Executable commands linked into ~/.local/bin
+bin/                    Executable commands linked into ~/.local/bin
 lib/                    Installer support modules
 tests/                  Installer tests
 scripts/                Disposable testing helpers
 docs/                   Detailed documentation
-backup/                 Archived previous repository layout
 ```
 
 ## Documentation
@@ -417,8 +420,7 @@ Vim continues to use the vim-plug bootstrap inside
 
 ## Developer and maintainer guide
 
-Use the active top-level directories for all new work. Treat `backup/` as
-read-only historical material.
+Use the active top-level directories for all new work.
 
 ### Adding a new required tool
 

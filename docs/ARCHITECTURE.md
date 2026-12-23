@@ -9,7 +9,6 @@ The project is branded `pramod-khalkar-dev-tools`.
 - Installer state and backups are stored at
   `~/.local/state/pramod-khalkar-dev-tools`.
 - The root `.gitignore` remains at the repository root.
-- The former repository content is preserved in `backup/` and is archive-only.
 
 ## Installer responsibilities
 
