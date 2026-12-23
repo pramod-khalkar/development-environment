@@ -11,3 +11,4 @@
 - Added the `receive-file` command for trusted local Wi-Fi transfers.
 - Added Python 3 as a required dependency and help output for repository commands.
 - Added jq as a required JSON-processing command-line tool.
+- Added optional `--with-cloud-tools` support for kubectl and Azure CLI.

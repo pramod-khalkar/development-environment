@@ -15,6 +15,7 @@ BACKUP_DIR=""
 DRY_RUN=false
 ASSUME_YES=false
 WITH_JAVA=false
+WITH_CLOUD_TOOLS=false
 JAVA_VERSION=21
 COMMAND="install"
 ICON_ADD="＋"
@@ -41,6 +42,7 @@ Core options:
 Optional features:
   --with-java            Install and configure a Java SDK
   --java-version VERSION Select the Java version (default: 21)
+  --with-cloud-tools     Install kubectl and Azure CLI
 
 Maintenance:
   status                 Show installed version and managed paths
@@ -65,6 +67,8 @@ command_version() {
     rg) rg --version 2>/dev/null | awk 'NR == 1 {print $2}' ;;
     python3) python3 --version 2>/dev/null | awk '{print $2}' ;;
     jq) jq --version 2>/dev/null | sed 's/^jq-//' ;;
+    kubectl) kubectl version --client --output=json 2>/dev/null | sed -n 's/.*"gitVersion":[[:space:]]*"\([^"]*\)".*/\1/p' ;;
+    az) az version --query '"azure-cli"' --output tsv 2>/dev/null ;;
     java) java -version 2>&1 | awk -F '"' 'NR == 1 {print $2}' ;;
   esac
 }
@@ -134,6 +138,11 @@ banner() {
   tool_status_line "ripgrep" rg
   tool_status_line "Python 3" python3
   tool_status_line "jq" jq
+  if [[ "$WITH_CLOUD_TOOLS" == true ]]; then
+    printf '|%-72s|\n' '  Cloud tools:'
+    tool_status_line "kubectl" kubectl
+    tool_status_line "Azure CLI" az
+  fi
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Shell setup:'
   printf '|%-72s|\n' '    Oh My Zsh'
@@ -145,8 +154,12 @@ banner() {
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Repository setup:'
   printf '|%-72s|\n' '    Managed Zsh files, Vim/Tmux links, executable commands'
-  if [[ "$WITH_JAVA" == true ]]; then
+  if [[ "$WITH_JAVA" == true && "$WITH_CLOUD_TOOLS" == true ]]; then
+    printf '|%-72s|\n' '  Optional features: Java SDK, kubectl, and Azure CLI'
+  elif [[ "$WITH_JAVA" == true ]]; then
     printf '|%-72s|\n' "  Optional feature: Java SDK version $JAVA_VERSION"
+  elif [[ "$WITH_CLOUD_TOOLS" == true ]]; then
+    printf '|%-72s|\n' '  Optional feature: kubectl and Azure CLI'
   else
     printf '|%-72s|\n' '  Optional features: none selected'
   fi
@@ -251,6 +264,82 @@ install_ubuntu_packages() {
   if [[ "$WITH_JAVA" == true ]]; then
     say "$ICON_CHECK Java SDK OpenJDK $JAVA_VERSION"
     run sudo apt-get install -y "openjdk-${JAVA_VERSION}-jdk"
+  fi
+}
+
+install_kubectl_ubuntu() {
+  if command -v kubectl >/dev/null 2>&1; then
+    say "$ICON_OK available - reuse kubectl"
+    return
+  fi
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_ADD missing - will attempt to add kubectl (latest stable binary)"
+    return
+  fi
+
+  local architecture version temporary_file
+  case "$(uname -m)" in
+    x86_64) architecture="amd64" ;;
+    aarch64|arm64) architecture="arm64" ;;
+    *) die "Unsupported Ubuntu architecture for kubectl: $(uname -m)" ;;
+  esac
+  version="$(curl -fsSL https://dl.k8s.io/release/stable.txt)" ||
+    die "Could not determine the latest kubectl version"
+  temporary_file="$(mktemp)"
+  if ! curl -fsSL -o "$temporary_file" \
+    "https://dl.k8s.io/release/$version/bin/linux/$architecture/kubectl"; then
+    rm -f "$temporary_file"
+    die "Could not download kubectl $version"
+  fi
+  if ! sudo install -m 0755 "$temporary_file" /usr/local/bin/kubectl; then
+    rm -f "$temporary_file"
+    die "Could not install kubectl $version"
+  fi
+  rm -f "$temporary_file"
+  say "$ICON_OK installed kubectl $version"
+}
+
+install_azure_cli_ubuntu() {
+  if command -v az >/dev/null 2>&1; then
+    say "$ICON_OK available - reuse Azure CLI"
+    return
+  fi
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_ADD missing - will attempt to add Azure CLI (Microsoft package source)"
+    return
+  fi
+
+  local temporary_file
+  temporary_file="$(mktemp)"
+  if ! curl -fsSL -o "$temporary_file" https://aka.ms/InstallAzureCLIDeb; then
+    rm -f "$temporary_file"
+    die "Could not download the Azure CLI installer"
+  fi
+  if ! sudo bash "$temporary_file"; then
+    rm -f "$temporary_file"
+    die "Could not install Azure CLI"
+  fi
+  rm -f "$temporary_file"
+  say "$ICON_OK installed Azure CLI"
+}
+
+install_cloud_tools() {
+  [[ "$WITH_CLOUD_TOOLS" == true ]] || return 0
+  if [[ "$PLATFORM" == macos ]]; then
+    local package command_name
+    for package in kubernetes-cli azure-cli; do
+      command_name="kubectl"
+      [[ "$package" == azure-cli ]] && command_name="az"
+      if command -v "$command_name" >/dev/null 2>&1; then
+        say "$ICON_OK available - reuse $command_name"
+      else
+        say "$ICON_ADD missing - will attempt to add $package"
+        run brew install "$package"
+      fi
+    done
+  else
+    install_kubectl_ubuntu
+    install_azure_cli_ubuntu
   fi
 }
 
@@ -380,6 +469,7 @@ write_state() {
   printf '%s\n' "$ROOT" > "$STATE_DIR/repository"
   printf '%s\n' "$PLATFORM" > "$STATE_DIR/platform"
   printf '%s\n' "$WITH_JAVA" > "$STATE_DIR/java-enabled"
+  printf '%s\n' "$WITH_CLOUD_TOOLS" > "$STATE_DIR/cloud-tools-enabled"
   printf 'Completed: %s\nVersion: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$VERSION" > "$STATE_DIR/last-install"
 }
 
@@ -393,6 +483,13 @@ doctor() {
     check_command java || failures=$((failures + 1))
   else
     check_optional_command java
+  fi
+  if [[ "$WITH_CLOUD_TOOLS" == true ]] || { [[ -f "$STATE_DIR/cloud-tools-enabled" ]] && grep -qx true "$STATE_DIR/cloud-tools-enabled"; }; then
+    check_command kubectl || failures=$((failures + 1))
+    check_command az || failures=$((failures + 1))
+  else
+    check_optional_command kubectl
+    check_optional_command az
   fi
   [[ -d "$HOME/.oh-my-zsh" ]] && say "$ICON_OK Oh My Zsh" || { say "$ICON_FAIL Oh My Zsh"; failures=$((failures + 1)); }
   [[ -d "$HOME/.tmux/plugins/tpm" ]] && say "$ICON_OK Tmux Plugin Manager" || { say "$ICON_FAIL Tmux Plugin Manager"; failures=$((failures + 1)); }
@@ -494,12 +591,13 @@ parse_args() {
       --yes) ASSUME_YES=true ;;
       --minimal) ;;
       --with-java) WITH_JAVA=true ;;
+      --with-cloud-tools) WITH_CLOUD_TOOLS=true ;;
       --java-version)
         [[ $# -gt 1 ]] || die "--java-version requires a value"
         JAVA_VERSION="$2"
         shift
         ;;
-      --with-containers|--with-cloud-tools)
+      --with-containers)
         die "$1 is reserved for a future release and is not installed yet"
         ;;
       *) die "Unknown option: $1" ;;
@@ -508,8 +606,18 @@ parse_args() {
   done
 }
 
+load_enabled_features() {
+  if [[ -f "$STATE_DIR/java-enabled" ]] && grep -qx true "$STATE_DIR/java-enabled"; then
+    WITH_JAVA=true
+  fi
+  if [[ -f "$STATE_DIR/cloud-tools-enabled" ]] && grep -qx true "$STATE_DIR/cloud-tools-enabled"; then
+    WITH_CLOUD_TOOLS=true
+  fi
+}
+
 main() {
   parse_args "$@"
+  load_enabled_features
   case "$COMMAND" in
     status) status; return ;;
     doctor) doctor; return ;;
@@ -530,6 +638,7 @@ main() {
   else
     install_ubuntu_packages
   fi
+    install_cloud_tools
   install_shell_dependencies
   install_configuration
   install_tmux_dependencies

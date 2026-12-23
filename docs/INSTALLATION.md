@@ -19,6 +19,17 @@ custom commands.
 macOS uses the Homebrew Temurin cask. Ubuntu uses the matching OpenJDK apt
 package. Java is not installed unless requested.
 
+## Optional cloud tools
+
+```bash
+./install.sh --with-cloud-tools
+```
+
+This installs `kubectl` and Azure CLI. macOS uses Homebrew. Ubuntu and WSL use
+the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
+Once selected, the feature is recorded in installer state and retained by
+later install or update runs.
+
 ## Preview and verification
 
 ```bash
@@ -30,8 +41,7 @@ package. Java is not installed unless requested.
 The installer backs up files before changing them and prints a summary of
 packages, links, backups, version, and verification results.
 
-## Future feature flags
+## Unsupported feature flags
 
-The installer is designed to accept multiple feature flags in future releases.
-Containers and cloud tools are not installed by version 1.0.0; requesting
-their flags fails clearly rather than silently skipping them.
+`--with-containers` is reserved for a future release and fails clearly rather
+than silently skipping installation.

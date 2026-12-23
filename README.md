@@ -251,6 +251,7 @@ host-installed packages are not used by the container test.
 ### Optional
 
 - Java SDK through `--with-java`
+- Kubernetes CLI and Azure CLI through `--with-cloud-tools`
 
 Future feature flags may support additional tools, but unsupported flags fail
 explicitly rather than silently skipping work.

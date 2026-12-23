@@ -47,16 +47,22 @@ the file.
 
 ## Optional features
 
-Java is currently the only implemented optional feature:
+Java is an implemented optional feature:
 
 ```bash
 ./install.sh --with-java
 ./install.sh --with-java --java-version 21
 ```
 
-Future feature flags such as `--with-containers` and
-`--with-cloud-tools` are reserved but currently fail explicitly. They must
-not silently report success before their implementation is added.
+Cloud tools can be installed together:
+
+```bash
+./install.sh --with-cloud-tools
+```
+
+This installs `kubectl` and Azure CLI. macOS uses Homebrew. Ubuntu and WSL use
+the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
+`--with-containers` remains unsupported and fails explicitly.
 
 ## Maintenance
 
