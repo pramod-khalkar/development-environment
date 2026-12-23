@@ -77,11 +77,31 @@ say() { printf '%s\n' "$*"; }
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 banner() {
-  cat <<'EOF'
-================================================================
-                 PRAMOD-KHALKAR-DEV-TOOLS
-================================================================
-EOF
+  local width=72
+  local credit="by Pramod Khalkar"
+  local i line left right
+  local -a d=('#### ' '#   #' '#   #' '#   #' '#### ')
+  local -a e=('#####' '#    ' '#### ' '#    ' '#####')
+  local -a v=('#   #' '#   #' '#   #' ' # # ' '  #  ')
+  local -a t=('#####' '  #  ' '  #  ' '  #  ' '  #  ')
+  local -a o=(' ### ' '#   #' '#   #' '#   #' ' ### ')
+  local -a l=('#    ' '#    ' '#    ' '#    ' '#####')
+  local -a s=(' ####' '#    ' ' ### ' '    #' '#### ')
+
+  printf '+%*s+\n' "$width" '' | tr ' ' '-'
+  printf '|%*s|\n' "$width" ''
+  for i in {0..4}; do
+    printf -v line '%s   %s   %s       %s   %s   %s   %s   %s' \
+      "${d[i]}" "${e[i]}" "${v[i]}" "${t[i]}" \
+      "${o[i]}" "${o[i]}" "${l[i]}" "${s[i]}"
+    left=$(( (width - ${#line}) / 2 ))
+    right=$(( width - left - ${#line} ))
+    printf '|%*s%s%*s|\n' "$left" '' "$line" "$right" ''
+  done
+  printf '|%*s|\n' "$width" ''
+  printf '|%*s%s%*s|\n' "$((width - 3 - ${#credit}))" '' "$credit" 3 ''
+  printf '|%*s|\n' "$width" ''
+  printf '+%*s+\n' "$width" '' | tr ' ' '-'
 }
 
 installation_plan() {
