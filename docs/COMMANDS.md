@@ -53,8 +53,8 @@ not silently report success before their implementation is added.
 ./install.sh doctor
 ./install.sh update
 ./install.sh rollback
-./install.sh uninstall
-./install.sh uninstall --purge
+./uninstall.sh
+./uninstall.sh --purge
 ```
 
 - `status` displays the repository, installed version, configuration path,
@@ -63,9 +63,9 @@ not silently report success before their implementation is added.
   TPM, and Zsh syntax.
 - `update` repeats the idempotent installation flow.
 - `rollback` restores the newest recorded backup.
-- `uninstall` removes repository-managed links and shell source blocks but
+- `./uninstall.sh` removes repository-managed links and shell source blocks but
   does not remove system packages or user plugin directories.
-- `uninstall --purge` additionally removes ownership-marked Oh My Zsh/TPM
+- `./uninstall.sh --purge` additionally removes ownership-marked Oh My Zsh/TPM
   directories and installer state/backups after confirmation. System packages
   remain installed.
 

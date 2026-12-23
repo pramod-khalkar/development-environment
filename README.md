@@ -189,8 +189,8 @@ Preview changes without modifying the machine:
 ./install.sh doctor
 ./install.sh update
 ./install.sh rollback
-./install.sh uninstall
-./install.sh uninstall --purge
+./uninstall.sh
+./uninstall.sh --purge
 ```
 
 | Command | Purpose |
@@ -201,8 +201,8 @@ Preview changes without modifying the machine:
 | `doctor` | Verify required tools and configuration |
 | `update` | Re-run the safe, idempotent installation flow |
 | `rollback` | Restore the most recent configuration backup |
-| `uninstall` | Remove managed links, custom-command links, and shell blocks |
-| `uninstall --purge` | Also remove ownership-marked setup directories and state after confirmation |
+| `./uninstall.sh` | Remove managed links, bin command links, and shell blocks |
+| `./uninstall.sh --purge` | Also remove ownership-marked setup directories and state after confirmation |
 
 See [`docs/COMMANDS.md`](docs/COMMANDS.md) for the complete command, alias,
 function, and managed-file reference.
@@ -223,7 +223,7 @@ Inside the container, run:
 ./install.sh --yes
 ./install.sh doctor
 ./install.sh status
-./install.sh uninstall
+./uninstall.sh
 ```
 
 The container is removed when the shell exits. Host configuration files and

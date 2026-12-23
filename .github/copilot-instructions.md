@@ -53,7 +53,7 @@ For an isolated Ubuntu/WSL-style check, use the disposable Docker shell:
 
 Inside the container, prefer `./install.sh --dry-run --yes` before any real
 installation, then use `./install.sh --yes`, `./install.sh doctor`,
-`./install.sh status`, and `./install.sh uninstall` to exercise the lifecycle.
+`./install.sh status`, and `./uninstall.sh` to exercise the lifecycle.
 Run the installation twice when checking idempotency; the second run must not
 duplicate managed shell blocks or create unnecessary backups.
 

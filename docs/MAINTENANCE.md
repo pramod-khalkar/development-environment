@@ -31,7 +31,7 @@ Safe uninstall removes repository-managed links, custom-command links, and
 managed shell blocks:
 
 ```bash
-./install.sh uninstall
+./uninstall.sh
 ```
 
 It preserves system packages, existing Oh My Zsh/TPM directories, installer
@@ -41,7 +41,7 @@ Explicit purge removes only Oh My Zsh and TPM directories whose ownership was
 recorded by this installer, plus installer state and backups:
 
 ```bash
-./install.sh uninstall --purge
+./uninstall.sh --purge
 ```
 
 System packages are intentionally preserved.

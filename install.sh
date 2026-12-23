@@ -16,8 +16,15 @@ DRY_RUN=false
 ASSUME_YES=false
 WITH_JAVA=false
 JAVA_VERSION=21
-PURGE=false
 COMMAND="install"
+ICON_ADD="＋"
+ICON_BACKUP="💾"
+ICON_CHECK="🔍"
+ICON_FAIL="✗"
+ICON_LINK="🔗"
+ICON_OK="✓"
+ICON_WARN="⚠"
+ICON_PREVIEW="🧪"
 
 usage_install() {
   cat <<EOF
@@ -43,41 +50,41 @@ Maintenance:
 EOF
 }
 
-usage_uninstall() {
-  cat <<EOF
-Usage:
-  ./install.sh uninstall [options]
-  ./uninstall.sh [options]
-
-Options:
-  --purge                Remove ownership-marked setup directories and state
-  --yes                  Skip the purge confirmation prompt
-  --help                 Show this help
-
-Default behavior:
-  Remove repository-managed links, custom-command links, and shell blocks.
-  System packages, existing Oh My Zsh/TPM directories, state, and backups
-  are preserved.
-
-Examples:
-  ./uninstall.sh
-  ./uninstall.sh --purge
-EOF
-}
-
-usage() {
-  if [[ "$COMMAND" == uninstall ]]; then
-    usage_uninstall
-  else
-    usage_install
-  fi
-}
+usage() { usage_install; }
 
 say() { printf '%s\n' "$*"; }
-die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+die() { printf '%s Error: %s\n' "$ICON_FAIL" "$*" >&2; exit 1; }
+
+command_version() {
+  case "$1" in
+    git) git --version 2>/dev/null | awk '{print $3}' ;;
+    zsh) zsh --version 2>/dev/null | awk '{print $2}' ;;
+    vim) vim --version 2>/dev/null | sed -n '1s/.*Vi IMproved \([^ ]*\).*/\1/p' ;;
+    tmux) tmux -V 2>/dev/null | awk '{print $2}' ;;
+    fzf) fzf --version 2>/dev/null | awk '{print $1}' ;;
+    rg) rg --version 2>/dev/null | awk 'NR == 1 {print $2}' ;;
+    java) java -version 2>&1 | awk -F '"' 'NR == 1 {print $2}' ;;
+  esac
+}
+
+tool_status_line() {
+  local label="$1"
+  local command_name="$2"
+  local version
+  local status
+  if command -v "$command_name" >/dev/null 2>&1; then
+    version="$(command_version "$command_name")"
+    [[ -n "$version" ]] || version="unknown"
+    status="available - installed $version"
+  else
+    status="missing - package-manager selected version"
+  fi
+  printf '|%-72s|\n' "  $label: $status"
+}
 
 banner() {
   local width=72
+  local package_manager="apt"
   local credit="by Pramod Khalkar"
   local i line left right
   local -a d=('#### ' '#   #' '#   #' '#   #' '#### ')
@@ -87,6 +94,7 @@ banner() {
   local -a o=(' ### ' '#   #' '#   #' '#   #' ' ### ')
   local -a l=('#    ' '#    ' '#    ' '#    ' '#####')
   local -a s=(' ####' '#    ' ' ### ' '    #' '#### ')
+  [[ "$PLATFORM" == macos ]] && package_manager="Homebrew"
 
   printf '+%*s+\n' "$width" '' | tr ' ' '-'
   printf '|%*s|\n' "$width" ''
@@ -101,50 +109,52 @@ banner() {
   printf '|%*s|\n' "$width" ''
   printf '|%*s%s%*s|\n' "$((width - 3 - ${#credit}))" '' "$credit" 3 ''
   printf '|%*s|\n' "$width" ''
-  printf '+%*s+\n' "$width" '' | tr ' ' '-'
-}
-
-installation_plan() {
-  local package_manager="apt"
-  [[ "$PLATFORM" == macos ]] && package_manager="Homebrew"
-  cat <<EOF
-
-+----------------------------------------------------------------+
-| Installation plan                                             |
-+----------------------------------------------------------------+
-| Platform:        $PLATFORM
-| Package manager: $package_manager
-|                                                                |
-| Core tools:                                                   |
-|   Git, Zsh, Vim, Tmux, fzf, ripgrep                          |
-|                                                                |
-| Shell setup:                                                   |
-|   Oh My Zsh                                                    |
-|   zsh-autosuggestions, zsh-syntax-highlighting, zsh-autopair  |
-|                                                                |
-| Tmux setup:                                                    |
-|   TPM, vim-tmux-navigator, tmux-themepack                     |
-|   tmux-resurrect, tmux-continuum                              |
-|                                                                |
-| Repository setup:                                             |
-|   Managed Zsh files, Vim/Tmux links, custom commands           |
-EOF
-  if [[ "$WITH_JAVA" == true ]]; then
-    printf '| Optional feature: Java SDK version %-27s|\n' "$JAVA_VERSION"
-  else
-    printf '| Optional features: none selected                           |\n'
+  printf '|%-72s|\n' "  Platform: $PLATFORM"
+  if [[ "$DRY_RUN" == true ]]; then
+    printf '|%-72s|\n' '  DRY RUN: no changes will be made'
   fi
-  cat <<'EOF'
-|                                                                |
-| Existing tools will be reused; only missing components         |
-| will be installed.                                            |
-+----------------------------------------------------------------+
-EOF
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Installation plan'
+  printf '|%-72s|\n' "  Package manager: $package_manager"
+  if [[ "$DRY_RUN" == true ]]; then
+    printf '|%-72s|\n' '  Available items are marked "available - reuse".'
+    printf '|%-72s|\n' '  Missing items are marked "missing - will attempt to add".'
+    printf '|%-72s|\n' '  Commands are marked "would run".'
+  fi
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Core tools:'
+  printf '|%-72s|\n' '    Git, Zsh, Vim, Tmux, fzf, ripgrep'
+  tool_status_line "Git" git
+  tool_status_line "Zsh" zsh
+  tool_status_line "Vim" vim
+  tool_status_line "Tmux" tmux
+  tool_status_line "fzf" fzf
+  tool_status_line "ripgrep" rg
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Shell setup:'
+  printf '|%-72s|\n' '    Oh My Zsh'
+  printf '|%-72s|\n' '    zsh-autosuggestions, zsh-syntax-highlighting, zsh-autopair'
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Tmux setup:'
+  printf '|%-72s|\n' '    TPM, vim-tmux-navigator, tmux-themepack'
+  printf '|%-72s|\n' '    tmux-resurrect, tmux-continuum'
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Repository setup:'
+  printf '|%-72s|\n' '    Managed Zsh files, Vim/Tmux links, executable commands'
+  if [[ "$WITH_JAVA" == true ]]; then
+    printf '|%-72s|\n' "  Optional feature: Java SDK version $JAVA_VERSION"
+  else
+    printf '|%-72s|\n' '  Optional features: none selected'
+  fi
+  printf '|%-72s|\n' ''
+  printf '|%-72s|\n' '  Existing tools will be reused; only missing components'
+  printf '|%-72s|\n' '  will be installed.'
+  printf '+%*s+\n' "$width" '' | tr ' ' '-'
 }
 
 run() {
   if [[ "$DRY_RUN" == true ]]; then
-    printf '+'
+    printf '%s would run:' "$ICON_PREVIEW"
     printf ' %q' "$@"
     printf '\n'
   else
@@ -159,7 +169,7 @@ backup_path() {
   local relative="${path#/}"
   local destination="$BACKUP_DIR/$relative"
   if [[ "$DRY_RUN" == true ]]; then
-    say "[BACKUP] $path -> $destination"
+    say "$ICON_BACKUP would back up $path -> $destination"
     return 0
   fi
   run mkdir -p "$(dirname "$destination")"
@@ -171,7 +181,7 @@ create_backup() {
   BACKUP_DIR="$STATE_DIR/backups/$(date +%Y%m%d-%H%M%S)"
   run mkdir -p "$BACKUP_DIR"
   if [[ "$DRY_RUN" == false ]]; then
-    say "Backup directory: $BACKUP_DIR"
+    say "$ICON_BACKUP Backup directory: $BACKUP_DIR"
   fi
 }
 
@@ -190,14 +200,17 @@ detect_platform() {
       ;;
     *) die "Unsupported operating system: $(uname -s)" ;;
   esac
-  say "Platform: $PLATFORM"
 }
 
 install_macos_packages() {
   if ! command -v brew >/dev/null 2>&1; then
-    say "[ADD] Homebrew"
     if [[ "$DRY_RUN" == true ]]; then
-      say "+ Homebrew installer would be downloaded from brew.sh"
+      say "$ICON_ADD missing - will attempt to add Homebrew"
+    else
+      say "$ICON_ADD Homebrew"
+    fi
+    if [[ "$DRY_RUN" == true ]]; then
+      say "  $ICON_CHECK Homebrew installer would be downloaded from brew.sh"
     else
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     fi
@@ -207,16 +220,24 @@ install_macos_packages() {
       eval "$(/usr/local/bin/brew shellenv)"
     fi
   fi
-  say "[CHECK] Homebrew packages"
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_CHECK will check Homebrew packages (reuse available; attempt to add missing)"
+  else
+    say "$ICON_CHECK Homebrew packages"
+  fi
   run brew bundle --file="$ROOT/packages/Brewfile"
   if [[ "$WITH_JAVA" == true ]]; then
-    say "[CHECK] Java SDK Temurin $JAVA_VERSION"
+    say "$ICON_CHECK Java SDK Temurin $JAVA_VERSION"
     run brew install --cask "temurin@$JAVA_VERSION"
   fi
 }
 
 install_ubuntu_packages() {
-  say "[CHECK] Ubuntu packages"
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_CHECK will check Ubuntu packages (reuse available; attempt to add missing)"
+  else
+    say "$ICON_CHECK Ubuntu packages"
+  fi
   run sudo apt-get update
   local package
   while IFS= read -r package; do
@@ -224,7 +245,7 @@ install_ubuntu_packages() {
     run sudo apt-get install -y "$package"
   done < "$ROOT/packages/ubuntu-packages.txt"
   if [[ "$WITH_JAVA" == true ]]; then
-    say "[CHECK] Java SDK OpenJDK $JAVA_VERSION"
+    say "$ICON_CHECK Java SDK OpenJDK $JAVA_VERSION"
     run sudo apt-get install -y "openjdk-${JAVA_VERSION}-jdk"
   fi
 }
@@ -233,9 +254,13 @@ clone_if_missing() {
   local repository="$1"
   local destination="$2"
   if [[ -d "$destination" ]]; then
-    say "[OK] $destination"
+    say "$ICON_OK available - reuse $destination"
   else
-    say "[ADD] $destination"
+    if [[ "$DRY_RUN" == true ]]; then
+      say "$ICON_ADD missing - will attempt to add $destination"
+    else
+      say "$ICON_ADD $destination"
+    fi
     if [[ "$DRY_RUN" == true ]]; then
       run git clone --depth=1 "$repository" "$destination"
     else
@@ -272,13 +297,17 @@ link_file() {
   local destination="$2"
   run mkdir -p "$(dirname "$destination")"
   if [[ -L "$destination" && "$(readlink "$destination")" == "$source" ]]; then
-    say "[OK] $destination"
+    say "$ICON_OK $destination"
     return
   fi
   backup_path "$destination"
   run rm -rf "$destination"
   run ln -s "$source" "$destination"
-  say "[LINK] $destination -> $source"
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_LINK missing - will attempt to add link $destination -> $source"
+  else
+    say "$ICON_LINK $destination -> $source"
+  fi
 }
 
 ensure_source_block() {
@@ -290,12 +319,12 @@ ensure_source_block() {
     run touch "$file"
   fi
   if grep -Fq "$marker" "$file" 2>/dev/null; then
-    say "[OK] managed block in $file"
+    say "$ICON_OK managed block in $file"
     return
   fi
   backup_path "$file"
   if [[ "$DRY_RUN" == true ]]; then
-    say "[ADD] managed block in $file"
+    say "$ICON_ADD missing - will attempt to add managed block in $file"
     return
   fi
   cat >> "$file" <<EOF
@@ -306,14 +335,14 @@ if [[ -r "$source_file" ]]; then
 fi
 # END $BRAND
 EOF
-  say "[ADD] managed block in $file"
+  say "$ICON_ADD managed block in $file"
 }
 
 install_configuration() {
   run mkdir -p "$CONFIG_HOME" "$STATE_DIR" "$HOME/.local/bin"
   if [[ -e "$CONFIG_LINK" || -L "$CONFIG_LINK" ]]; then
     if [[ -L "$CONFIG_LINK" && "$(readlink "$CONFIG_LINK")" == "$ROOT" ]]; then
-      say "[OK] $CONFIG_LINK"
+      say "$ICON_OK $CONFIG_LINK"
     else
       backup_path "$CONFIG_LINK"
       run rm -rf "$CONFIG_LINK"
@@ -321,7 +350,11 @@ install_configuration() {
     fi
   else
     run ln -s "$ROOT" "$CONFIG_LINK"
-    say "[LINK] $CONFIG_LINK -> $ROOT"
+    if [[ "$DRY_RUN" == true ]]; then
+      say "$ICON_LINK missing - will attempt to add link $CONFIG_LINK -> $ROOT"
+    else
+      say "$ICON_LINK $CONFIG_LINK -> $ROOT"
+    fi
   fi
 
   ensure_source_block "$HOME/.zshrc" "$CONFIG_LINK/shell/zshrc"
@@ -348,7 +381,7 @@ write_state() {
 
 doctor() {
   local failures=0
-  say "pramod-khalkar-dev-tools verification"
+  say "$ICON_CHECK pramod-khalkar-dev-tools verification"
   for command_name in git zsh vim tmux fzf rg; do
     check_command "$command_name" || failures=$((failures + 1))
   done
@@ -357,23 +390,23 @@ doctor() {
   else
     check_optional_command java
   fi
-  [[ -d "$HOME/.oh-my-zsh" ]] && say "[PASS] Oh My Zsh" || { say "[FAIL] Oh My Zsh"; failures=$((failures + 1)); }
-  [[ -d "$HOME/.tmux/plugins/tpm" ]] && say "[PASS] Tmux Plugin Manager" || { say "[FAIL] Tmux Plugin Manager"; failures=$((failures + 1)); }
-  [[ -L "$CONFIG_LINK" ]] && say "[PASS] configuration link: $CONFIG_LINK" || { say "[FAIL] configuration link: $CONFIG_LINK"; failures=$((failures + 1)); }
-  [[ -f "$HOME/.vimrc" ]] && say "[PASS] ~/.vimrc" || { say "[FAIL] ~/.vimrc"; failures=$((failures + 1)); }
-  [[ -f "$HOME/.tmux.conf" ]] && say "[PASS] ~/.tmux.conf" || { say "[FAIL] ~/.tmux.conf"; failures=$((failures + 1)); }
+  [[ -d "$HOME/.oh-my-zsh" ]] && say "$ICON_OK Oh My Zsh" || { say "$ICON_FAIL Oh My Zsh"; failures=$((failures + 1)); }
+  [[ -d "$HOME/.tmux/plugins/tpm" ]] && say "$ICON_OK Tmux Plugin Manager" || { say "$ICON_FAIL Tmux Plugin Manager"; failures=$((failures + 1)); }
+  [[ -L "$CONFIG_LINK" ]] && say "$ICON_OK configuration link: $CONFIG_LINK" || { say "$ICON_FAIL configuration link: $CONFIG_LINK"; failures=$((failures + 1)); }
+  [[ -f "$HOME/.vimrc" ]] && say "$ICON_OK ~/.vimrc" || { say "$ICON_FAIL ~/.vimrc"; failures=$((failures + 1)); }
+  [[ -f "$HOME/.tmux.conf" ]] && say "$ICON_OK ~/.tmux.conf" || { say "$ICON_FAIL ~/.tmux.conf"; failures=$((failures + 1)); }
   if command -v zsh >/dev/null 2>&1; then
-    zsh -n "$ROOT/shell/zshrc" && say "[PASS] Zsh syntax" || { say "[FAIL] Zsh syntax"; failures=$((failures + 1)); }
+    zsh -n "$ROOT/shell/zshrc" && say "$ICON_OK Zsh syntax" || { say "$ICON_FAIL Zsh syntax"; failures=$((failures + 1)); }
   fi
   if (( failures > 0 )); then
-    say "Verification failed: $failures required check(s) failed."
+    say "$ICON_FAIL Verification failed: $failures required check(s) failed."
     return 1
   fi
-  say "Verification completed successfully."
+  say "$ICON_OK Verification completed successfully."
 }
 
 status() {
-  say "Brand: $BRAND"
+  say "$BRAND"
   say "Repository: $ROOT"
   if [[ -f "$STATE_DIR/installed-version" ]]; then
     say "Installed version: $(<"$STATE_DIR/installed-version")"
@@ -394,67 +427,33 @@ rollback() {
     rm -rf "$original"
     mkdir -p "$(dirname "$original")"
     cp -a "$backup" "$original"
-    say "[RESTORED] $original"
+    say "$ICON_OK Restored $original"
   done < "$latest/manifest"
-  say "Rollback completed from $latest"
-}
-
-remove_managed_link() {
-  local destination="$1"
-  local source="$2"
-  if [[ -L "$destination" && "$(readlink "$destination")" == "$source" ]]; then
-    rm "$destination"
-    say "[REMOVED] $destination"
-  fi
-}
-
-uninstall() {
-  if [[ -f "$HOME/.zshrc" ]]; then
-    sed -i.bak "/# BEGIN $BRAND/,/# END $BRAND/d" "$HOME/.zshrc"
-  fi
-  if [[ -f "$HOME/.zprofile" ]]; then
-    sed -i.bak "/# BEGIN $BRAND/,/# END $BRAND/d" "$HOME/.zprofile"
-  fi
-  remove_managed_link "$HOME/.vimrc" "$ROOT/vim/.vimrc"
-  remove_managed_link "$HOME/.ideavimrc" "$ROOT/vim/.ideavimrc"
-  remove_managed_link "$HOME/.tmux.conf" "$ROOT/tmux/.tmux.conf"
-  local command_file
-  for command_file in "$ROOT"/bin/*; do
-    [[ -f "$command_file" ]] || continue
-    remove_managed_link "$HOME/.local/bin/$(basename "$command_file")" "$command_file"
-  done
-  remove_managed_link "$CONFIG_LINK" "$ROOT"
-  say "Repository-managed configuration removed. Installed packages were not removed."
-
-  if [[ "$PURGE" == true ]]; then
-    if [[ "$ASSUME_YES" == false ]]; then
-      read -r -p "Remove ownership-marked setup directories and installer state/backups? [y/N] " answer
-      [[ "$answer" =~ ^[Yy]$ ]] || { say "Purge cancelled."; return 0; }
-    fi
-    [[ -f "$STATE_DIR/created-oh-my-zsh" ]] && rm -rf "$HOME/.oh-my-zsh"
-    [[ -f "$STATE_DIR/created-tpm" ]] && rm -rf "$HOME/.tmux/plugins/tpm"
-    rm -rf "$STATE_DIR"
-    say "Purged ownership-marked directories and installer state/backups."
-    say "System packages were preserved."
-  fi
+  say "$ICON_OK Rollback completed from $latest"
 }
 
 check_command() {
   local command_name="$1"
   if command -v "$command_name" >/dev/null 2>&1; then
-    printf '[PASS] %s (%s)\n' "$command_name" "$(command -v "$command_name")"
+    local version
+    version="$(command_version "$command_name")"
+    [[ -n "$version" ]] || version="unknown"
+    printf '%s %s %s (%s)\n' "$ICON_OK" "$command_name" "$version" "$(command -v "$command_name")"
     return 0
   fi
-  printf '[FAIL] %s is not available\n' "$command_name"
+  printf '%s %s is not available\n' "$ICON_FAIL" "$command_name"
   return 1
 }
 
 check_optional_command() {
   local command_name="$1"
   if command -v "$command_name" >/dev/null 2>&1; then
-    printf '[PASS] optional %s (%s)\n' "$command_name" "$(command -v "$command_name")"
+    local version
+    version="$(command_version "$command_name")"
+    [[ -n "$version" ]] || version="unknown"
+    printf '%s optional %s %s (%s)\n' "$ICON_OK" "$command_name" "$version" "$(command -v "$command_name")"
   else
-    printf '[WARN] optional %s is not installed\n' "$command_name"
+    printf '%s optional %s is not installed\n' "$ICON_WARN" "$command_name"
   fi
 }
 
@@ -489,10 +488,6 @@ parse_args() {
       --help|-h) usage; exit 0 ;;
       --dry-run) DRY_RUN=true ;;
       --yes) ASSUME_YES=true ;;
-      --purge)
-        [[ "$COMMAND" == uninstall ]] || die "--purge is only valid with uninstall"
-        PURGE=true
-        ;;
       --minimal) ;;
       --with-java) WITH_JAVA=true ;;
       --java-version)
@@ -515,18 +510,15 @@ main() {
     status) status; return ;;
     doctor) doctor; return ;;
     rollback) rollback; return ;;
-    uninstall) uninstall; return ;;
     install|update) ;;
     *) die "Unknown command: $COMMAND" ;;
   esac
 
-  banner
-  say "pramod-khalkar-dev-tools"
   detect_platform
-  installation_plan
+  banner
   if [[ "$DRY_RUN" == false && "$ASSUME_YES" == false ]]; then
     read -r -p "Continue with pramod-khalkar-dev-tools installation? [y/N] " answer
-    [[ "$answer" =~ ^[Yy]$ ]] || { say "Installation cancelled."; return 0; }
+    [[ "$answer" =~ ^[Yy]$ ]] || { say "$ICON_WARN Installation cancelled."; return 0; }
   fi
   create_backup
   if [[ "$PLATFORM" == macos ]]; then
@@ -539,14 +531,14 @@ main() {
   install_tmux_dependencies
   write_state
   say ""
-  say "Installation summary"
+  say "$ICON_OK Installation summary"
   say "  Configuration: $CONFIG_LINK"
   say "  State: $STATE_DIR"
   say "  Backup: ${BACKUP_DIR:-not created}"
   if [[ "$DRY_RUN" == false ]]; then
     doctor
   else
-    say "Dry run completed; no changes were made."
+    say "$ICON_OK Dry run completed; no changes were made."
   fi
   customization_summary
   say "  Version: $VERSION"

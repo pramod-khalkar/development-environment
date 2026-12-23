@@ -37,7 +37,7 @@ The repository is mounted at `/workspace`. Inside the container:
 ./install.sh update --yes
 ./install.sh doctor
 ./install.sh rollback
-./install.sh uninstall
+./uninstall.sh
 ```
 
 The container uses a temporary home directory and is removed when the shell
