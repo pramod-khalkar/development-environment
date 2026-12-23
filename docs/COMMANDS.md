@@ -10,7 +10,7 @@
 ```
 
 The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
-plugins, Vim, Tmux, TPM, fzf, ripgrep, and executable custom commands.
+plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and executable custom commands.
 
 ## Repository command scripts
 
@@ -32,6 +32,18 @@ Keep command scripts dependency-light and compatible with macOS, Ubuntu, and
 WSL when possible. The installer does not add `bin/` itself to `PATH`; it
 manages the links in `~/.local/bin/`, which should already be on the user's
 PATH through the managed shell profile.
+
+The repository includes `receive-file`, which starts a temporary local
+HTTP upload server on port `8001` and saves received files to
+`~/Downloads/From Android/`:
+
+```bash
+receive-file
+```
+
+Use it only between trusted devices on a private Wi-Fi network. The server has
+no password and uses unencrypted HTTP; stop it with `Ctrl+C` after transferring
+the file.
 
 ## Optional features
 

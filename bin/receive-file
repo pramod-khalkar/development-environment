@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Receive a file from an Android browser over your local Wi-Fi."""
+
+# HOW TO USE
+# 1. Connect the Mac and Android phone to the same trusted Wi-Fi network.
+# 2. Run: receive-file
+# 3. On the Mac, find its Wi-Fi IP with: ipconfig getifaddr en0
+#    If that prints nothing, find the IP in System Settings > Wi-Fi > Details.
+# 4. On Android, open Chrome and visit: http://MAC-IP:8001
+#    Replace MAC-IP with the address from step 3, choose a file, and tap Send.
+# 5. Received files are saved in ~/Downloads/From Android.
+# 6. Stop the server with Ctrl+C when finished.
+#
+# SAFETY: This temporary server has no password and uses unencrypted HTTP.
+# Use it only on a trusted private network, never public/guest Wi-Fi, and stop
+# it immediately after transferring files.
+
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import sys
+from urllib.parse import parse_qs, urlsplit
+
+HOST = "0.0.0.0"
+PORT = 8001
+MAX_FILE_SIZE = 1024 * 1024 * 1024
+DESTINATION = Path.home() / "Downloads" / "From Android"
+
+PAGE = b"""<!doctype html>
+<meta name="viewport" content="width=device-width">
+<title>Send a file to Mac</title>
+<input id="file" type="file">
+<button onclick="sendFile()">Send to Mac</button>
+<p id="status"></p>
+<script>
+async function sendFile() {
+  const file = document.getElementById("file").files[0];
+  const status = document.getElementById("status");
+  if (!file) {
+    status.textContent = "Choose a file first.";
+    return;
+  }
+  status.textContent = "Sending...";
+  try {
+    const response = await fetch("/upload?name=" + encodeURIComponent(file.name),
+      {method: "POST", body: file});
+    status.textContent = await response.text();
+  } catch (error) {
+    status.textContent = "Transfer failed. Check the Wi-Fi connection and try again.";
+  }
+}
+</script>"""
+
+
+def usage():
+    print("Usage: receive-file [--help]")
+    print("Start a temporary local HTTP upload server on port 8001.")
+    print("Received files are saved under ~/Downloads/From Android/.")
+    print("Use only on trusted private Wi-Fi and stop with Ctrl+C after use.")
+
+
+class UploadHandler(BaseHTTPRequestHandler):
+    def reply(self, status, message, content_type="text/plain; charset=utf-8"):
+        body = message if isinstance(message, bytes) else message.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if urlsplit(self.path).path != "/":
+            self.send_error(404)
+            return
+        self.reply(200, PAGE, "text/html; charset=utf-8")
+
+    def do_POST(self):
+        request = urlsplit(self.path)
+        if request.path != "/upload":
+            self.send_error(404)
+            return
+
+        filename = Path(parse_qs(request.query).get("name", ["file"])[0]).name
+        if not filename:
+            self.send_error(400, "Missing filename")
+            return
+
+        content_length = self.headers.get("Content-Length")
+        if content_length is None:
+            self.send_error(411, "Content-Length is required")
+            return
+        try:
+            remaining = int(content_length)
+        except ValueError:
+            self.send_error(400, "Invalid file size")
+            return
+        if remaining < 0 or remaining > MAX_FILE_SIZE:
+            self.send_error(413, "File must be no larger than 1 GB")
+            return
+
+        target = DESTINATION / filename
+        stem, suffix = target.stem, target.suffix
+        index = 1
+        while target.exists():
+            target = DESTINATION / f"{stem}-{index}{suffix}"
+            index += 1
+
+        try:
+            with target.open("xb") as output:
+                while remaining:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        target.unlink(missing_ok=True)
+                        self.send_error(400, "Incomplete upload")
+                        return
+                    output.write(chunk)
+                    remaining -= len(chunk)
+        except OSError as error:
+            target.unlink(missing_ok=True)
+            print(f"Could not save uploaded file: {error}")
+            self.send_error(500, "Could not save file on the Mac")
+            return
+
+        self.reply(201, f"Saved to Downloads/From Android/{target.name}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        if sys.argv[1] in {"--help", "-h"} and len(sys.argv) == 2:
+            usage()
+            raise SystemExit(0)
+        usage()
+        raise SystemExit(2)
+
+    DESTINATION.mkdir(parents=True, exist_ok=True)
+    print(f"Upload page: http://<Mac-Wi-Fi-IP>:{PORT}")
+    print(f"Files will be saved in: {DESTINATION}")
+    print("Press Ctrl+C to stop the server.")
+    HTTPServer((HOST, PORT), UploadHandler).serve_forever()

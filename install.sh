@@ -63,6 +63,8 @@ command_version() {
     tmux) tmux -V 2>/dev/null | awk '{print $2}' ;;
     fzf) fzf --version 2>/dev/null | awk '{print $1}' ;;
     rg) rg --version 2>/dev/null | awk 'NR == 1 {print $2}' ;;
+    python3) python3 --version 2>/dev/null | awk '{print $2}' ;;
+    jq) jq --version 2>/dev/null | sed 's/^jq-//' ;;
     java) java -version 2>&1 | awk -F '"' 'NR == 1 {print $2}' ;;
   esac
 }
@@ -123,13 +125,15 @@ banner() {
   fi
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Core tools:'
-  printf '|%-72s|\n' '    Git, Zsh, Vim, Tmux, fzf, ripgrep'
+  printf '|%-72s|\n' '    Git, Zsh, Vim, Tmux, fzf, ripgrep, Python 3, jq'
   tool_status_line "Git" git
   tool_status_line "Zsh" zsh
   tool_status_line "Vim" vim
   tool_status_line "Tmux" tmux
   tool_status_line "fzf" fzf
   tool_status_line "ripgrep" rg
+  tool_status_line "Python 3" python3
+  tool_status_line "jq" jq
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Shell setup:'
   printf '|%-72s|\n' '    Oh My Zsh'
@@ -382,7 +386,7 @@ write_state() {
 doctor() {
   local failures=0
   say "$ICON_CHECK pramod-khalkar-dev-tools verification"
-  for command_name in git zsh vim tmux fzf rg; do
+  for command_name in git zsh vim tmux fzf rg python3 jq; do
     check_command "$command_name" || failures=$((failures + 1))
   done
   if [[ "$WITH_JAVA" == true ]] || { [[ -f "$STATE_DIR/java-enabled" ]] && grep -qx true "$STATE_DIR/java-enabled"; }; then

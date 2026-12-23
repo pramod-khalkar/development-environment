@@ -7,7 +7,7 @@
 ```
 
 The installer supports macOS, Ubuntu, and Ubuntu under WSL. It installs Git,
-Zsh, Oh My Zsh, Zsh plugins, Vim, Tmux, TPM, fzf, ripgrep, and the repository
+Zsh, Oh My Zsh, Zsh plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and the repository
 custom commands.
 
 ## Optional Java

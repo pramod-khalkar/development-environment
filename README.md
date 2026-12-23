@@ -78,7 +78,7 @@ The installer obtains the remaining required tools through:
 | macOS | Homebrew |
 | Ubuntu/WSL | apt |
 
-The installer itself installs Git, Zsh, Vim, Tmux, fzf, ripgrep, Oh My Zsh,
+The installer itself installs Git, Zsh, Vim, Tmux, fzf, ripgrep, Python 3, jq, Oh My Zsh,
 Zsh plugins, TPM, and the repository custom commands. Java is installed only
 when `--with-java` is specified.
 
@@ -244,6 +244,8 @@ host-installed packages are not used by the container test.
 - Tmux Plugin Manager
 - fzf
 - ripgrep
+- Python 3
+- jq
 - Repository custom commands
 
 ### Optional

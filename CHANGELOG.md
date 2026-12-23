@@ -8,3 +8,6 @@
 - Added backups, status, doctor, update, rollback, and uninstall commands.
 - Renamed `custom-commands/` to `bin/` for executable repository commands.
 - Removed unused archive and bootstrap directories.
+- Added the `receive-file` command for trusted local Wi-Fi transfers.
+- Added Python 3 as a required dependency and help output for repository commands.
+- Added jq as a required JSON-processing command-line tool.
