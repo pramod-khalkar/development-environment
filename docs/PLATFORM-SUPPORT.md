@@ -20,6 +20,8 @@ package. Optional cloud tools use the latest stable `kubectl` binary and
 Microsoft's Azure CLI installer.
 Ubuntu/WSL installations require `apt-get`; non-root users also require
 `sudo`.
+The optional latest-fzf mode uses the official upstream Linux release for
+`amd64` and `arm64`.
 
 The disposable Docker test image is Ubuntu 24.04 and creates a passwordless
 `tester` account. It is suitable for installer testing but not for validating

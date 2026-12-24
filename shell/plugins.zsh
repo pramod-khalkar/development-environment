@@ -16,12 +16,11 @@ fi
 configure_fzf() {
   local fzf_key_bindings
   local fzf_completion
-  local fzf_zsh
+  export FZF_COMPLETION_OPTS="${FZF_COMPLETION_OPTS:---height=100%}"
 
   # Prefer fzf's official combined Zsh integration, including ** completion.
-  fzf_zsh="$(fzf --zsh 2>/dev/null || true)"
-  if [[ -n "$fzf_zsh" ]]; then
-    eval "$fzf_zsh"
+  if fzf --zsh >/dev/null 2>&1; then
+    source <(fzf --zsh 2>/dev/null)
     return
   fi
 

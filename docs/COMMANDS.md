@@ -10,6 +10,7 @@
 ./install.sh --set-default-shell
 ./install.sh --with-java --java-version 21
 ./install.sh --with-cloud-tools
+./install.sh --with-latest-fzf
 ```
 
 The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
@@ -80,6 +81,16 @@ Cloud tools can be installed together:
 This installs `kubectl` and Azure CLI. macOS uses Homebrew. Ubuntu and WSL use
 the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
 `--with-containers` remains unsupported and fails explicitly.
+
+The latest upstream fzf release can be selected explicitly:
+
+```bash
+./install.sh --with-latest-fzf
+```
+
+On Ubuntu/WSL this detects `amd64` or `arm64`, verifies the official release
+checksum, and installs fzf under `/usr/local/bin`. On macOS it uses Homebrew's
+latest fzf formula. This selection is persisted for later updates.
 
 ## Maintenance
 
@@ -244,7 +255,12 @@ kill -9 **<TAB>
 
 `Ctrl-R` opens fuzzy history search. `ps **<TAB>` intentionally performs file
 completion because `ps` does not request process completion; use `ps -ef | fzf`
-to interactively filter the process list.
+to interactively filter the process list. Completion uses a full-height fzf
+window by default; customize it with `FZF_COMPLETION_OPTS`, for example:
+
+```zsh
+export FZF_COMPLETION_OPTS="--height=40%"
+```
 
 ## Configuration locations
 

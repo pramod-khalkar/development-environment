@@ -16,6 +16,7 @@ DRY_RUN=false
 ASSUME_YES=false
 WITH_JAVA=false
 WITH_CLOUD_TOOLS=false
+WITH_LATEST_FZF=false
 JAVA_VERSION=21
 JAVA_VERSION_EXPLICIT=false
 SET_DEFAULT_SHELL=false
@@ -46,6 +47,7 @@ Optional features:
   --with-java            Install and configure a Java SDK
   --java-version VERSION Select and install Java (default: 21)
   --with-cloud-tools     Install kubectl and Azure CLI
+  --with-latest-fzf      Install the latest upstream fzf release
   --set-default-shell    Make Zsh the default login shell
 
 Maintenance:
@@ -300,6 +302,52 @@ install_ubuntu_packages() {
     fi
     run sudo apt-get install -y "$java_package" </dev/null
   fi
+}
+
+install_latest_fzf() {
+  [[ "$WITH_LATEST_FZF" == true ]] || return 0
+  if [[ "$PLATFORM" == macos ]]; then
+    say "$ICON_CHECK Latest fzf through Homebrew"
+    run brew upgrade fzf
+    return
+  fi
+  if [[ "$DRY_RUN" == true ]]; then
+    say "$ICON_PREVIEW would detect Linux architecture and install the latest upstream fzf"
+    return
+  fi
+
+  local architecture version archive checksum expected_checksum temporary_directory
+  case "$(uname -m)" in
+    x86_64) architecture="amd64" ;;
+    aarch64|arm64) architecture="arm64" ;;
+    *) die "Unsupported Linux architecture for latest fzf: $(uname -m)" ;;
+  esac
+
+  version="$(curl -fsSL https://api.github.com/repos/junegunn/fzf/releases/latest |
+    jq -r '.tag_name // empty' | sed 's/^v//')"
+  [[ -n "$version" ]] || die "Could not determine the latest fzf release"
+  archive="fzf-${version}-linux_${architecture}.tar.gz"
+  checksum="$(curl -fsSL https://api.github.com/repos/junegunn/fzf/releases/latest |
+    jq -r --arg archive "$archive" '.assets[] | select(.name == $archive) | .digest // empty' |
+    sed 's/^sha256://')"
+  [[ -n "$checksum" ]] || die "Could not determine the checksum for fzf $version ($architecture)"
+
+  temporary_directory="$(mktemp -d)"
+  curl -fsSL -o "$temporary_directory/$archive" \
+    "https://github.com/junegunn/fzf/releases/download/v${version}/${archive}" ||
+    die "Could not download fzf $version ($architecture)"
+  if command -v sha256sum >/dev/null 2>&1; then
+    expected_checksum="$(sha256sum "$temporary_directory/$archive" | awk '{print $1}')"
+  else
+    expected_checksum="$(shasum -a 256 "$temporary_directory/$archive" | awk '{print $1}')"
+  fi
+  [[ "$expected_checksum" == "$checksum" ]] ||
+    die "Checksum verification failed for fzf $version ($architecture)"
+  tar -xzf "$temporary_directory/$archive" -C "$temporary_directory" ||
+    die "Could not extract fzf $version"
+  run sudo install -m 0755 "$temporary_directory/fzf" /usr/local/bin/fzf
+  rm -rf "$temporary_directory"
+  say "$ICON_OK installed latest upstream fzf $version ($architecture)"
 }
 
 ensure_tmux_available() {
@@ -582,6 +630,7 @@ write_state() {
   printf '%s\n' "$WITH_JAVA" > "$STATE_DIR/java-enabled"
   printf '%s\n' "$JAVA_VERSION" > "$STATE_DIR/java-version"
   printf '%s\n' "$WITH_CLOUD_TOOLS" > "$STATE_DIR/cloud-tools-enabled"
+  printf '%s\n' "$WITH_LATEST_FZF" > "$STATE_DIR/latest-fzf-enabled"
   printf 'Completed: %s\nVersion: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$VERSION" > "$STATE_DIR/last-install"
 }
 
@@ -704,6 +753,7 @@ parse_args() {
       --minimal) ;;
       --with-java) WITH_JAVA=true ;;
       --with-cloud-tools) WITH_CLOUD_TOOLS=true ;;
+      --with-latest-fzf) WITH_LATEST_FZF=true ;;
       --set-default-shell) SET_DEFAULT_SHELL=true ;;
       --java-version)
         [[ $# -gt 1 ]] || die "--java-version requires a value"
@@ -730,6 +780,9 @@ load_enabled_features() {
   fi
   if [[ -f "$STATE_DIR/cloud-tools-enabled" ]] && grep -qx true "$STATE_DIR/cloud-tools-enabled"; then
     WITH_CLOUD_TOOLS=true
+  fi
+  if [[ -f "$STATE_DIR/latest-fzf-enabled" ]] && grep -qx true "$STATE_DIR/latest-fzf-enabled"; then
+    WITH_LATEST_FZF=true
   fi
 }
 
@@ -760,6 +813,7 @@ main() {
   fi
   ensure_tmux_available
   install_cloud_tools
+  install_latest_fzf
   install_shell_dependencies
   install_configuration
   install_tmux_dependencies

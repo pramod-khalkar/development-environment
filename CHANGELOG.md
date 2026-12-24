@@ -19,3 +19,5 @@
 - Made `JAVA_HOME` follow the Java version selected by the latest install or update.
 - Refreshed Zsh's command cache so `JAVA_HOME` works immediately after Java installation.
 - Added explicit Homebrew, apt, and sudo prerequisite checks before installation.
+- Added compatibility handling for Ubuntu fzf versions without `fzf --zsh`.
+- Added opt-in latest fzf installation with Linux architecture detection and checksum verification.

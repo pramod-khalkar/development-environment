@@ -40,12 +40,11 @@ If cloning fails, check:
 
 ## fzf Zsh integration on Ubuntu
 
-Some Ubuntu/Debian fzf packages make `fzf --zsh` reference
-`/usr/share/doc/fzf/examples/key-bindings.zsh` even when that file is not
-installed. The managed `shell/plugins.zsh` prefers the official
-`fzf --zsh` integration, which enables both key bindings and `**<TAB>` fuzzy
-completion. It falls back to the available package and Homebrew locations,
-then uses a built-in history widget if no integration files are available.
+Some Ubuntu/Debian fzf packages do not support the newer `fzf --zsh` option.
+The managed `shell/plugins.zsh` checks support before invoking it, then falls
+back to the available Ubuntu and Homebrew integration files. This avoids
+printing `unknown option: --zsh` and uses a built-in history widget if no
+integration files are available.
 
 The `**<TAB>` completion is context-sensitive. For example:
 
@@ -57,6 +56,11 @@ kill -9 **<TAB>     # fuzzy-select processes
 
 `ps **<TAB>` is not a process selector; `ps` receives filename completion.
 Use `ps aux`, `ps -ef`, or `ps -ef | fzf` to browse processes.
+
+`bindkey '^I'` checks the Zsh binding for Tab. It should report
+`fzf-completion`. `^R` is the control-code notation for Ctrl-R. Completion
+uses a full-height fzf window by default and can be resized with
+`FZF_COMPLETION_OPTS`.
 
 After manually installing an optional tool, open a new shell or run:
 

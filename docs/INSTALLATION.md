@@ -38,6 +38,20 @@ package-manager prerequisites are reported before installation starts.
 after `source ~/.zshrc`. Installing or updating to another version does not
 remove older JDKs; the persisted selected version determines `JAVA_HOME`.
 
+## Latest fzf
+
+The default installation uses the platform package manager's fzf version. To
+install the latest upstream release explicitly:
+
+```bash
+./install.sh --with-latest-fzf
+```
+
+On Ubuntu/WSL, the installer detects `x86_64` as `amd64` and `aarch64` or
+`arm64` as `arm64`, downloads the matching official release, verifies its
+SHA-256 digest, and installs it at `/usr/local/bin/fzf`. On macOS, the option
+upgrades fzf through Homebrew. The selection is persisted for later updates.
+
 ## Optional cloud tools
 
 ```bash
