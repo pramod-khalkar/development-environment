@@ -14,6 +14,8 @@ platform package manager if they are missing.
 The installer supports macOS, Ubuntu, and Ubuntu under WSL. It installs Git,
 Zsh, Oh My Zsh, Zsh plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and the repository
 custom commands.
+Oh My Zsh's built-in `web-search` plugin is also enabled; it is included with
+Oh My Zsh and does not require a separate package installation.
 
 Core packages are installed on every normal installation. `--minimal` is
 reserved for compatibility and does not enable optional features.

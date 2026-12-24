@@ -21,3 +21,4 @@
 - Added explicit Homebrew, apt, and sudo prerequisite checks before installation.
 - Added compatibility handling for Ubuntu fzf versions without `fzf --zsh`.
 - Added opt-in latest fzf installation with Linux architecture detection and checksum verification.
+- Documented the enabled Oh My Zsh built-in `web-search` plugin.

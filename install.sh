@@ -152,6 +152,7 @@ banner() {
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Shell setup:'
   printf '|%-72s|\n' '    Oh My Zsh'
+  printf '|%-72s|\n' '    Oh My Zsh web-search plugin'
   printf '|%-72s|\n' '    zsh-autosuggestions, zsh-syntax-highlighting, zsh-autopair'
   printf '|%-72s|\n' ''
   printf '|%-72s|\n' '  Tmux setup:'

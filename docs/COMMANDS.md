@@ -242,6 +242,28 @@ Aliases and conditional functions are evaluated whenever Zsh starts or
 source ~/.zshrc
 ```
 
+## Oh My Zsh web-search plugin
+
+The configuration enables Oh My Zsh's built-in `web-search` plugin. It is
+installed as part of Oh My Zsh rather than as a separate apt or Homebrew
+package. It provides web-search helper commands such as `google`, `github`,
+and other provider commands supported by the installed Oh My Zsh version.
+
+List the available commands in the current session with:
+
+```zsh
+alias | grep -E '^(google|github|bing|duckduckgo|stackoverflow)='
+```
+
+The exact provider aliases can vary with the Oh My Zsh version and are only
+available when their required browser/open command is supported.
+
+The plugin opens the search URL with the platform's browser launcher. It
+requires a graphical browser environment: macOS uses `open`, Linux uses
+`xdg-open`, and WSL commonly uses `wslview` or `explorer.exe`. The disposable
+Ubuntu Docker test image is headless, so web-search commands cannot open a
+browser there.
+
 ## fzf completion
 
 The installer loads fzf's official Zsh integration when available. Use

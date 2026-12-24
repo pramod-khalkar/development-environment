@@ -71,6 +71,25 @@ source ~/.zshrc
 Conditional aliases are evaluated when Zsh starts, so the installer does not
 need to be rerun just to activate an alias for a newly available command.
 
+## Oh My Zsh web-search does not open
+
+Use a search helper with quoted terms:
+
+```zsh
+google "zsh web search"
+github "fzf completion"
+stackoverflow "bash error"
+```
+
+These helpers open a browser through the platform's opener. macOS requires
+`open`, Linux requires `xdg-open`, and WSL commonly uses `wslview` or
+`explorer.exe`. The disposable Ubuntu Docker image has no graphical browser,
+so the helpers cannot open a page there. Confirm that the plugin loaded with:
+
+```zsh
+whence -f google
+```
+
 ## Default shell and current sessions
 
 The installer checks the account's configured login shell, not only

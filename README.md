@@ -133,6 +133,7 @@ the complete custom-command reference.
 
 - Git
 - Zsh and Oh My Zsh
+- Oh My Zsh `web-search` plugin
 - `zsh-autosuggestions`
 - `zsh-syntax-highlighting`
 - `zsh-autopair`
