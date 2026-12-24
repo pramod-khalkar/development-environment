@@ -1,5 +1,10 @@
 # Installation
 
+Supported systems are macOS, Ubuntu, and Ubuntu under WSL. The installer
+requires Bash, network access, and permission to install packages. Git and
+curl are needed to obtain the repository and can be bootstrapped with the
+platform package manager if they are missing.
+
 ## Basic setup
 
 ```bash
@@ -9,6 +14,9 @@
 The installer supports macOS, Ubuntu, and Ubuntu under WSL. It installs Git,
 Zsh, Oh My Zsh, Zsh plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and the repository
 custom commands.
+
+Core packages are installed on every normal installation. `--minimal` is
+reserved for compatibility and does not enable optional features.
 
 ## Optional Java
 
@@ -46,6 +54,10 @@ shell. For explicit non-interactive setup, use `--set-default-shell`; using
 `--yes` alone leaves the current default shell unchanged. After a successful
 interactive shell change, the installer starts `zsh -l` so the current
 terminal loads the updated configuration.
+
+If `chsh` cannot authenticate, the installation continues and reports the
+failure. A passwordless test container cannot complete this step; package
+installation and doctor verification are independent of it.
 
 ## Unsupported feature flags
 

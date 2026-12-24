@@ -12,6 +12,9 @@ The installer checks existing prerequisites, installs only missing packages,
 updates managed configuration, creates a timestamped backup, records the
 installed setup version, and runs verification.
 
+Previously selected Java and cloud-tool features are loaded from installer
+state and remain enabled during later updates.
+
 Review `CHANGELOG.md` for release-specific changes.
 
 ## Rollback
@@ -23,7 +26,8 @@ Restore the most recent configuration backup:
 ```
 
 Rollback restores files changed by the installer. It does not uninstall
-system packages.
+system packages or remove the current shell's already-loaded aliases and
+functions. Start a new shell or run `exec zsh -l` after rollback if needed.
 
 ## Uninstall
 
@@ -45,6 +49,9 @@ recorded by this installer, plus installer state and backups:
 ```
 
 System packages are intentionally preserved.
+
+After uninstall, restart the current shell with `exec zsh -l` so removed
+managed aliases and functions are no longer loaded.
 
 ## Versioning
 

@@ -7,10 +7,14 @@
 ./install.sh --minimal
 ./install.sh --dry-run
 ./install.sh --yes
+./install.sh --set-default-shell
+./install.sh --with-java --java-version 21
+./install.sh --with-cloud-tools
 ```
 
 The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
-plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and executable custom commands.
+plugins, Vim, Tmux, TPM, fzf, ripgrep, Python 3, jq, and executable custom
+commands. Java and cloud tools are opt-in.
 
 ## Repository command scripts
 
@@ -33,17 +37,29 @@ WSL when possible. The installer does not add `bin/` itself to `PATH`; it
 manages the links in `~/.local/bin/`, which should already be on the user's
 PATH through the managed shell profile.
 
-The repository includes `receive-file`, which starts a temporary local
-HTTP upload server on port `8001` and saves received files to
-`~/Downloads/From Android/`:
+### Included commands
+
+| Command | Usage | Purpose |
+| --- | --- | --- |
+| `jsoncheck` | `jsoncheck FILE` | Validate a JSON file |
+| `receive-file` | `receive-file` | Receive files from a browser over local Wi-Fi |
+
+Both commands support `-h` and `--help`.
+
+`jsoncheck` exits successfully and prints `valid JSON` for valid input. Missing
+or invalid files produce an error and a non-zero exit status.
+
+`receive-file` starts a temporary local HTTP upload server on port `8001` and
+saves any file up to 1 GB under `~/Downloads/From Android/`:
 
 ```bash
 receive-file
 ```
 
-Use it only between trusted devices on a private Wi-Fi network. The server has
-no password and uses unencrypted HTTP; stop it with `Ctrl+C` after transferring
-the file.
+On the sending device, open `http://MAC-IP:8001` in a browser, choose a file,
+and send it. Duplicate names receive a numeric suffix. Use it only between
+trusted devices on a private Wi-Fi network: the server has no password and uses
+unencrypted HTTP. Stop it with `Ctrl+C` after transferring the file.
 
 ## Optional features
 
@@ -78,7 +94,7 @@ the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
 - `status` displays the repository, installed version, configuration path,
   state path, and last installation record.
 - `doctor` checks required commands, optional Java, managed links, Oh My Zsh,
-  TPM, and Zsh syntax.
+  TPM, optional cloud tools, and Zsh syntax.
 - `update` repeats the idempotent installation flow.
 - `rollback` restores the newest recorded backup.
 - `./uninstall.sh` removes repository-managed links and shell source blocks but
@@ -87,101 +103,132 @@ the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
   directories and installer state/backups after confirmation. System packages
   remain installed.
 
-## Shell aliases and functions
+## Shell aliases
 
-Common aliases are defined in `shell/aliases.zsh`. They include Git, shell,
-Vim, Tmux, Docker, and Podman shortcuts when their commands are available.
-Aliases are created only when the name is not already defined by the user.
+Aliases are defined in `shell/aliases.zsh`. They are created only when the
+name is not already defined by the user.
 
-Git shortcuts include:
+| Alias | Expands to | Purpose |
+| --- | --- | --- |
+| `shellconfig` | `vi ~/.zshrc` | Edit the Zsh configuration |
+| `vimconfig` | `vi ~/.vimrc` | Edit the Vim configuration |
+| `tmuxconfig` | `vi ~/.tmux.conf` | Edit the Tmux configuration |
+| `reload` | `source ~/.zshrc` | Reload the current Zsh configuration |
+| `gs` | `git status` | Show Git status |
+| `g` | `git` | Run Git |
+| `gc MESSAGE` | `git commit -m MESSAGE` | Create a Git commit |
+| `gcd` | `git checkout develop` | Switch to `develop` |
+| `gcm` | `git checkout master` | Switch to `master` |
+| `c` | `clear` | Clear the terminal |
+| `ls` | `ls -a` | List files including hidden files |
+| `exp PATH` | Native file opener | Open a file or directory |
+| `pbcopy` | Platform clipboard input | Copy stdin to the clipboard |
+| `pbpaste` | Platform clipboard output | Paste clipboard contents |
 
-```zsh
-gs              # git status
-g               # git
-gc "message"    # git commit -m "message"
-gcd             # git checkout develop
-gcm             # git checkout master
-```
+`exp` uses `explorer.exe` on WSL, `open` on macOS, and `xdg-open` on Linux.
+`pbcopy` and `pbpaste` use native macOS commands or available WSL, Wayland,
+or X11 clipboard tools.
 
-The cross-platform file-manager shortcut is selected when Zsh starts:
+### Tool-specific aliases
 
-```zsh
-exp .             # open the current directory
-exp "$HOME"       # open another path
-```
+These aliases are defined only when the corresponding tool is available:
 
-It uses `explorer.exe` on WSL, `open` on macOS, and `xdg-open` on Linux.
+| Alias | Expands to | Requires |
+| --- | --- | --- |
+| `co` | `copilot` | GitHub Copilot CLI |
+| `d` | `docker` | Docker |
+| `dc` | `docker compose` | Docker Compose |
+| `dml` | `docker image ls` | Docker |
+| `dcl` | `docker container ls` | Docker |
+| `dclg` | `docker compose logs` | Docker Compose |
+| `dcps` | `docker compose ps` | Docker Compose |
+| `ds` | `docker ps` | Docker |
+| `dp` | `docker pull` | Docker |
+| `pml` | `podman image ls` | Podman |
+| `pcl` | `podman container ls` | Podman |
+| `pmi` | `podman image inspect` | Podman |
+| `pci` | `podman container inspect` | Podman |
+| `pnl` | `podman network ls` | Podman |
+| `pni` | `podman network inspect` | Podman |
+| `k` | `kubectl` | Kubernetes CLI |
+| `klist` | `kubectl config get-contexts` | Kubernetes CLI |
+| `azl` | `az login` | Azure CLI |
 
-Clipboard-compatible aliases are also available when a supported clipboard
-utility is installed:
-
-```zsh
-printf '%s' "hello" | pbcopy
-pbpaste
-```
-
-These use native `pbcopy`/`pbpaste` on macOS, WSL clipboard commands on WSL,
-and Wayland or X11 clipboard utilities on Linux.
-
-Docker shortcuts include:
-
-```zsh
-d                   # docker
-dc                  # docker compose
-dml                 # docker image ls
-dcl                 # docker container ls
-dclg                # docker compose logs
-dcps                # docker compose ps
-ds                  # docker ps
-dp                  # docker pull
-```
-
-Kubernetes and Azure shortcuts are added when their CLIs are installed:
-
-```zsh
-k                   # kubectl
-klist               # kubectl config get-contexts
-azl                 # az login
-```
-
-Functions are defined in `shell/functions.zsh`, including:
-
-- `servefilesAt`
-- `download`, which changes to the user's Downloads directory
-- `copyip`, which detects the local IP on macOS, Linux, and WSL and copies it
-  using the available clipboard utility
-- `idea`, which opens IntelliJ IDEA through the platform-appropriate command
-- `adb`, when Android SDK tools are available through `PATH`, environment
-  variables, or a supported SDK location
-- `mci`
-- `mcc`
-- `mc`
-- `mcp`
-- `mdt`
-- Docker helper functions when Docker is available
-
-Docker helpers include:
+For example:
 
 ```zsh
-dmi "image-name"   # Open a shell and remove the container after exit
-dmb "image-name"   # Build an image
-dmd "image-name"   # Remove an image
+gs
+gc "Update documentation"
+exp .
+printf '%s\n' "hello" | pbcopy
 ```
 
-The Maven functions use `./mvnw` when the current project provides it and
-otherwise use `mvn` from `PATH`.
+## Shell functions
 
-All functions support `-h` and `--help`, for example:
+Functions are defined in `shell/functions.zsh`. All public functions support
+`-h` or `--help`.
 
-```bash
-copyip --help
-mcp -h
-dmi --help
+| Function | Usage | Purpose |
+| --- | --- | --- |
+| `servefilesAt` | `servefilesAt [DIRECTORY]` | Serve a directory over HTTP on port 8000 |
+| `download` | `download` | Change to `~/Downloads` or `~/downloads` |
+| `copyip` | `copyip` | Detect the local IP and copy it to the clipboard |
+| `idea` | `idea [PATH ...]` | Open IntelliJ IDEA |
+| `configure_adb` | `configure_adb` | Find Android SDK tools and configure `adb` |
+| `mci` | `mci` | Run Maven `clean install` |
+| `mcc` | `mcc` | Run Maven `clean compile` |
+| `mc` | `mc` | Run Maven `clean` |
+| `mcp` | `mcp` | Run Maven `clean package` |
+| `mdt` | `mdt` | Display the Maven dependency tree |
+
+Examples:
+
+```zsh
+servefilesAt "$HOME/Downloads"
+download
+copyip
+idea .
+mci
+mdt
 ```
 
-Optional aliases are evaluated every time Zsh starts or `.zshrc` is sourced.
-Therefore, manually installing a supported tool later and running
-`source ~/.zshrc` activates its aliases without rerunning the installer.
+Maven functions use `./mvnw` when the current project provides it and otherwise
+use `mvn` from `PATH`. `copyip` supports macOS, Linux, and WSL; it prints the
+address when no clipboard utility is available. `idea` supports the macOS
+application, a Linux `idea` command, WSL `idea.exe`, and `/opt/idea`.
+
+### Android and Docker functions
+
+`configure_adb` checks `PATH`, WSL's `adb.exe`, common Android SDK locations,
+`ANDROID_HOME`, and `ANDROID_SDK_ROOT`. It does not create an alias when no
+Android SDK tool is found.
+
+When Docker is available, these functions are also defined:
+
+| Function | Usage | Purpose |
+| --- | --- | --- |
+| `dmi` | `dmi IMAGE_NAME` | Open a temporary interactive shell and remove the container on exit |
+| `dmb` | `dmb IMAGE_NAME [DOCKERFILE]` | Build an image from the current directory |
+| `dmd` | `dmd IMAGE_NAME` | Force-remove a Docker image |
+
+Examples:
+
+```zsh
+dmi ubuntu:24.04
+dmb my-app
+dmb my-app Dockerfile.dev
+dmd old-image
+```
+
+The internal `_define_alias_if_missing` and `_maven` helpers are implementation
+details and are not intended to be called directly.
+
+Aliases and conditional functions are evaluated whenever Zsh starts or
+`~/.zshrc` is sourced. After installing a supported tool manually, run:
+
+```zsh
+source ~/.zshrc
+```
 
 ## Configuration locations
 
