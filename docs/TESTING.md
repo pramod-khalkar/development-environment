@@ -80,6 +80,22 @@ When testing default-shell changes, set a temporary password inside the
 disposable container with `sudo passwd tester`. Do not add a test password to
 the Dockerfile.
 
+To test password-authenticated `chsh` behavior interactively:
+
+```bash
+sudo passwd tester
+```
+
+Enter the temporary password twice, then run:
+
+```bash
+./install.sh update --set-default-shell
+```
+
+When `chsh` prompts for authentication, enter the same temporary password.
+After testing, the container can be discarded; the test script removes it
+when the shell exits. Never commit a password to the Dockerfile or repository.
+
 ## Expected lifecycle
 
 Inside the disposable environment, the normal lifecycle is:

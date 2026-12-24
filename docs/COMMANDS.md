@@ -10,6 +10,7 @@
 ./install.sh --set-default-shell
 ./install.sh --with-java --java-version 21
 ./install.sh --with-cloud-tools
+./install.sh --with-latest-fzf
 ```
 
 The default installation configures Git, Zsh, Oh My Zsh, supported Zsh
@@ -68,6 +69,7 @@ Java is an implemented optional feature:
 ```bash
 ./install.sh --with-java
 ./install.sh --with-java --java-version 21
+./install.sh --java-version 25
 ```
 
 Cloud tools can be installed together:
@@ -79,6 +81,16 @@ Cloud tools can be installed together:
 This installs `kubectl` and Azure CLI. macOS uses Homebrew. Ubuntu and WSL use
 the latest stable `kubectl` binary and Microsoft's Azure CLI installer.
 `--with-containers` remains unsupported and fails explicitly.
+
+The latest upstream fzf release can be selected explicitly:
+
+```bash
+./install.sh --with-latest-fzf
+```
+
+On Ubuntu/WSL this detects `amd64` or `arm64`, verifies the official release
+checksum, and installs fzf under `/usr/local/bin`. On macOS it uses Homebrew's
+latest fzf formula. This selection is persisted for later updates.
 
 ## Maintenance
 
@@ -228,6 +240,48 @@ Aliases and conditional functions are evaluated whenever Zsh starts or
 
 ```zsh
 source ~/.zshrc
+```
+
+## Oh My Zsh web-search plugin
+
+The configuration enables Oh My Zsh's built-in `web-search` plugin. It is
+installed as part of Oh My Zsh rather than as a separate apt or Homebrew
+package. It provides web-search helper commands such as `google`, `github`,
+and other provider commands supported by the installed Oh My Zsh version.
+
+List the available commands in the current session with:
+
+```zsh
+alias | grep -E '^(google|github|bing|duckduckgo|stackoverflow)='
+```
+
+The exact provider aliases can vary with the Oh My Zsh version and are only
+available when their required browser/open command is supported.
+
+The plugin opens the search URL with the platform's browser launcher. It
+requires a graphical browser environment: macOS uses `open`, Linux uses
+`xdg-open`, and WSL commonly uses `wslview` or `explorer.exe`. The disposable
+Ubuntu Docker test image is headless, so web-search commands cannot open a
+browser there.
+
+## fzf completion
+
+The installer loads fzf's official Zsh integration when available. Use
+`**<TAB>` for context-sensitive fuzzy completion:
+
+```zsh
+cd **<TAB>
+vim **<TAB>
+kill -9 **<TAB>
+```
+
+`Ctrl-R` opens fuzzy history search. `ps **<TAB>` intentionally performs file
+completion because `ps` does not request process completion; use `ps -ef | fzf`
+to interactively filter the process list. Completion uses a full-height fzf
+window by default; customize it with `FZF_COMPLETION_OPTS`, for example:
+
+```zsh
+export FZF_COMPLETION_OPTS="--height=40%"
 ```
 
 ## Configuration locations

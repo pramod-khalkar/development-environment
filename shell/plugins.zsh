@@ -16,6 +16,14 @@ fi
 configure_fzf() {
   local fzf_key_bindings
   local fzf_completion
+  export FZF_COMPLETION_OPTS="${FZF_COMPLETION_OPTS:---height=100%}"
+
+  # Prefer fzf's official combined Zsh integration, including ** completion.
+  if fzf --zsh >/dev/null 2>&1; then
+    source <(fzf --zsh 2>/dev/null)
+    return
+  fi
+
   for fzf_key_bindings in \
     "${HOMEBREW_PREFIX:-}/opt/fzf/shell/key-bindings.zsh" \
     /opt/homebrew/opt/fzf/shell/key-bindings.zsh \
@@ -57,6 +65,7 @@ configure_fzf() {
   fi
 }
 
+rehash 2>/dev/null || true
 if (( $+commands[fzf] )); then
   configure_fzf
 fi

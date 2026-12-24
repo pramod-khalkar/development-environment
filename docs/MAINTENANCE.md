@@ -12,8 +12,10 @@ The installer checks existing prerequisites, installs only missing packages,
 updates managed configuration, creates a timestamped backup, records the
 installed setup version, and runs verification.
 
-Previously selected Java and cloud-tool features are loaded from installer
-state and remain enabled during later updates.
+Previously selected Java and cloud-tool features, including the selected Java
+version, are loaded from installer state and remain enabled during later
+updates.
+The latest-fzf selection is also persisted and reused by later updates.
 
 Review `CHANGELOG.md` for release-specific changes.
 

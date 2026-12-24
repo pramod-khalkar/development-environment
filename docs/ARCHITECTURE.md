@@ -27,8 +27,9 @@ manifest entries through standard input.
 ## Shell behavior
 
 `.zshrc` and `.zprofile` retain user content and receive one marked source
-block. Common aliases and functions are loaded from `shell/`. Optional aliases
-are evaluated at shell startup, so installing a tool later and running
+block. Common aliases and functions are loaded from `shell/`. Oh My Zsh's
+built-in `web-search` plugin is enabled alongside the repository plugins.
+Optional aliases are evaluated at shell startup, so installing a tool later and running
 `source ~/.zshrc` activates its aliases automatically.
 
 ## Vim and Tmux plugins

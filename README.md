@@ -62,17 +62,34 @@ current shell with `exec zsh -l` so removed aliases and functions are cleared.
 
 ## ✨ Optional features
 
-Install Java:
+Install Java (version selection also enables Java installation):
 
 ```bash
 ./install.sh --with-java --java-version 21
+./install.sh --java-version 25
 ```
+
+`JAVA_HOME` is configured automatically for new Zsh sessions and after
+running `source ~/.zshrc`. The current parent shell cannot be changed by a
+child installer process; use `exec zsh -l` to reload it immediately.
+When changing Java versions, older JDKs remain installed, but `JAVA_HOME`
+points to the version selected by the latest install or update.
 
 Install Kubernetes CLI and Azure CLI:
 
 ```bash
 ./install.sh --with-cloud-tools
 ```
+
+Install the latest upstream fzf release:
+
+```bash
+./install.sh --with-latest-fzf
+```
+
+On Ubuntu/WSL, the installer detects `amd64` or `arm64`, verifies the official
+release checksum, and installs fzf under `/usr/local/bin`. On macOS, it uses
+Homebrew's latest fzf formula.
 
 Selections are saved and reused by later `update` runs. Unsupported future
 options fail explicitly instead of silently doing nothing.
@@ -88,8 +105,9 @@ The installer commands are:
 | `--yes` | Skips confirmation prompts |
 | `--set-default-shell` | Explicitly selects Zsh as the default login shell |
 | `--with-java` | Installs the optional Java SDK |
-| `--java-version VERSION` | Selects the Java version; default is 21 |
+| `--java-version VERSION` | Selects and installs Java; default is 21 |
 | `--with-cloud-tools` | Installs `kubectl` and Azure CLI |
+| `--with-latest-fzf` | Installs the latest upstream fzf release |
 | `status` | Shows setup version, repository, state, and managed paths |
 | `doctor` | Verifies required tools and reports optional tools |
 | `update` | Re-runs the idempotent installation flow |
@@ -115,6 +133,7 @@ the complete custom-command reference.
 
 - Git
 - Zsh and Oh My Zsh
+- Oh My Zsh `web-search` plugin
 - `zsh-autosuggestions`
 - `zsh-syntax-highlighting`
 - `zsh-autopair`
