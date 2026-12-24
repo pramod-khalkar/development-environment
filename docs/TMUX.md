@@ -62,6 +62,10 @@ The configuration sets `TMUX_PLUGIN_MANAGER_PATH` explicitly so TPM can find
 the plugin directory during both normal Tmux startup and installer-driven
 plugin installation.
 
+The installer installs Tmux before invoking TPM. If Tmux remains unavailable,
+TPM installation is stopped with an explicit error rather than allowing TPM's
+internal command-not-found error to obscure the cause.
+
 ## Useful commands
 
 ```bash

@@ -3,6 +3,21 @@
 Use `./install.sh status` to inspect the recorded installation and
 `./install.sh doctor` to identify missing required tools.
 
+The initial installation plan is a pre-install snapshot. It may show a core
+tool as missing before apt or Homebrew installs it. The final doctor output is
+the authoritative result; all core tools should pass there.
+
+If apt reports a package was installed but doctor cannot find it, rerun:
+
+```bash
+./install.sh update --yes
+./install.sh doctor
+```
+
+The Ubuntu installer prevents apt from consuming the remaining package
+manifest entries, so a fresh install should verify fzf, ripgrep, Python 3,
+and jq successfully.
+
 ## GitHub username/password prompt
 
 The installer clones public repositories for Oh My Zsh, Zsh plugins, and TPM.
@@ -41,3 +56,18 @@ source ~/.zshrc
 
 Conditional aliases are evaluated when Zsh starts, so the installer does not
 need to be rerun just to activate an alias for a newly available command.
+
+## Default shell and current sessions
+
+The installer checks the account's configured login shell, not only
+`$SHELL` or `echo $0`. If it is already Zsh, no shell-change prompt is shown.
+If `chsh` succeeds in an interactive session, the installer starts `zsh -l`.
+If authentication fails, the installation continues; use:
+
+```bash
+sudo passwd "$USER"       # only where appropriate
+chsh -s "$(command -v zsh)"
+exec zsh -l
+```
+
+Do not run `source ~/.zshrc` from Bash because the file contains Zsh syntax.

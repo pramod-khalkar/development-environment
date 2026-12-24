@@ -4,8 +4,7 @@
 
 This repository packages the author's command-line development environment for
 macOS, Ubuntu, and Ubuntu under WSL. The active setup manages Zsh, Vim, Tmux,
-fzf, ripgrep, custom commands, and optional Java. The previous repository
-layout under `backup/` is an archive and is not an installer input.
+fzf, ripgrep, custom commands, and optional Java.
 
 ## Build, test, and lint commands
 
@@ -54,7 +53,7 @@ For an isolated Ubuntu/WSL-style check, use the disposable Docker shell:
 
 Inside the container, prefer `./install.sh --dry-run --yes` before any real
 installation, then use `./install.sh --yes`, `./install.sh doctor`,
-`./install.sh status`, and `./install.sh uninstall` to exercise the lifecycle.
+`./install.sh status`, and `./uninstall.sh` to exercise the lifecycle.
 Run the installation twice when checking idempotency; the second run must not
 duplicate managed shell blocks or create unnecessary backups.
 
@@ -110,8 +109,7 @@ container; it is the supported disposable integration environment.
 ## Key repository conventions
 
 - Keep the root `.gitignore` at the repository root.
-- Treat `backup/` as read-only historical material; active changes belong in
-  the new top-level structure and `docs/`.
+- Keep active changes in the top-level structure and `docs/`.
 - Bump `VERSION` and update `CHANGELOG.md` for setup behavior changes.
 - Keep user configuration safe: back up existing files before replacing links
   or appending managed shell blocks.

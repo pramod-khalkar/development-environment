@@ -1,2 +1,0 @@
-# Java is installed by the platform bootstrap script.
-# macOS uses Homebrew Temurin casks; Ubuntu uses OpenJDK packages.
