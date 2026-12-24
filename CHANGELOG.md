@@ -12,3 +12,6 @@
 - Added Python 3 as a required dependency and help output for repository commands.
 - Added jq as a required JSON-processing command-line tool.
 - Added optional `--with-cloud-tools` support for kubectl and Azure CLI.
+- Added explicit default-Zsh setup with immediate interactive shell handoff.
+- Fixed Ubuntu package installation so apt cannot consume the remaining manifest entries.
+- Fixed Ubuntu detection overwriting the repository setup version in summaries and state.

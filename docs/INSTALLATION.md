@@ -41,6 +41,12 @@ later install or update runs.
 The installer backs up files before changing them and prints a summary of
 packages, links, backups, version, and verification results.
 
+Interactive installation asks whether Zsh should become the default login
+shell. For explicit non-interactive setup, use `--set-default-shell`; using
+`--yes` alone leaves the current default shell unchanged. After a successful
+interactive shell change, the installer starts `zsh -l` so the current
+terminal loads the updated configuration.
+
 ## Unsupported feature flags
 
 `--with-containers` is reserved for a future release and fails clearly rather

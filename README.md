@@ -110,6 +110,12 @@ The installer checks the platform and existing prerequisites, installs only
 missing required tools, backs up files before changing them, links the active
 configuration, and runs verification.
 
+During an interactive installation, it asks whether Zsh should become the
+default login shell. Use `--set-default-shell` to explicitly enable this in
+automation. The `--yes` option alone does not change the default shell.
+After a successful interactive shell change, the installer starts `zsh -l`
+immediately so the current terminal loads the updated configuration.
+
 ### What to expect from `./install.sh`
 
 When run on an existing Zsh installation, the installer does not replace the

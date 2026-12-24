@@ -17,6 +17,8 @@ ASSUME_YES=false
 WITH_JAVA=false
 WITH_CLOUD_TOOLS=false
 JAVA_VERSION=21
+SET_DEFAULT_SHELL=false
+SHELL_CHANGED=false
 COMMAND="install"
 ICON_ADD="＋"
 ICON_BACKUP="💾"
@@ -43,6 +45,7 @@ Optional features:
   --with-java            Install and configure a Java SDK
   --java-version VERSION Select the Java version (default: 21)
   --with-cloud-tools     Install kubectl and Azure CLI
+  --set-default-shell    Make Zsh the default login shell
 
 Maintenance:
   status                 Show installed version and managed paths
@@ -179,6 +182,19 @@ run() {
   fi
 }
 
+load_homebrew_environment() {
+  [[ "$(uname -s)" == Darwin ]] || return 0
+  local brew_path
+  brew_path="$(command -v brew || true)"
+  if [[ -z "$brew_path" && -x /opt/homebrew/bin/brew ]]; then
+    brew_path="/opt/homebrew/bin/brew"
+  elif [[ -z "$brew_path" && -x /usr/local/bin/brew ]]; then
+    brew_path="/usr/local/bin/brew"
+  fi
+  [[ -n "$brew_path" ]] || return 0
+  eval "$("$brew_path" shellenv)"
+}
+
 backup_path() {
   local path="$1"
   [[ -e "$path" || -L "$path" ]] || return 0
@@ -203,16 +219,18 @@ create_backup() {
 }
 
 detect_platform() {
+  local os_id os_id_like
   case "$(uname -s)" in
     Darwin) PLATFORM="macos" ;;
     Linux)
       [[ -r /etc/os-release ]] || die "Cannot identify the Linux distribution"
-      # shellcheck disable=SC1091
-      source /etc/os-release
-      if [[ "${ID:-}" == ubuntu || "${ID_LIKE:-}" == *ubuntu* ]]; then
+      # Read only the fields needed so /etc/os-release cannot overwrite VERSION.
+      os_id="$(. /etc/os-release; printf '%s' "${ID:-}")"
+      os_id_like="$(. /etc/os-release; printf '%s' "${ID_LIKE:-}")"
+      if [[ "$os_id" == ubuntu || "$os_id_like" == *ubuntu* ]]; then
         PLATFORM="ubuntu"
       else
-        die "Only Ubuntu-based Linux is supported"
+        die "Only Ubuntu-based Linux is supported: $os_id"
       fi
       ;;
     *) die "Unsupported operating system: $(uname -s)" ;;
@@ -231,12 +249,8 @@ install_macos_packages() {
     else
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     fi
-    if [[ -x /opt/homebrew/bin/brew ]]; then
-      eval "$(/opt/homebrew/bin/brew shellenv)"
-    elif [[ -x /usr/local/bin/brew ]]; then
-      eval "$(/usr/local/bin/brew shellenv)"
-    fi
   fi
+  load_homebrew_environment
   if [[ "$DRY_RUN" == true ]]; then
     say "$ICON_CHECK will check Homebrew packages (reuse available; attempt to add missing)"
   else
@@ -259,12 +273,27 @@ install_ubuntu_packages() {
   local package
   while IFS= read -r package; do
     [[ -z "$package" || "$package" == \#* ]] && continue
-    run sudo apt-get install -y "$package"
+    run sudo apt-get install -y "$package" </dev/null
   done < "$ROOT/packages/ubuntu-packages.txt"
   if [[ "$WITH_JAVA" == true ]]; then
     say "$ICON_CHECK Java SDK OpenJDK $JAVA_VERSION"
     run sudo apt-get install -y "openjdk-${JAVA_VERSION}-jdk"
   fi
+}
+
+ensure_tmux_available() {
+  if command -v tmux >/dev/null 2>&1; then
+    return 0
+  fi
+  if [[ "$PLATFORM" == macos ]]; then
+    say "$ICON_ADD missing - will attempt to add tmux"
+    run brew install tmux
+  else
+    say "$ICON_ADD missing - will attempt to add tmux"
+    run sudo apt-get install -y tmux
+  fi
+  [[ "$DRY_RUN" == true || -x "$(command -v tmux 2>/dev/null || true)" ]] ||
+    die "Tmux is still unavailable after installation"
 }
 
 install_kubectl_ubuntu() {
@@ -343,6 +372,47 @@ install_cloud_tools() {
   fi
 }
 
+configure_default_shell() {
+  local zsh_path configured_shell current_shell answer
+  zsh_path="$(command -v zsh || true)"
+  [[ -n "$zsh_path" ]] || { say "$ICON_WARN Zsh is not available; default shell unchanged."; return; }
+
+  # $SHELL describes the launching environment, not necessarily the account's
+  # configured login shell, so query the platform's account database first.
+  if [[ "$PLATFORM" == macos ]]; then
+    configured_shell="$(dscl . -read "/Users/${USER:-$(id -un)}" UserShell 2>/dev/null | awk '{print $2}' || true)"
+  else
+    configured_shell="$(getent passwd "${USER:-$(id -un)}" 2>/dev/null | awk -F: '{print $7}' || true)"
+  fi
+  configured_shell="${configured_shell:-${SHELL:-unknown}}"
+  current_shell="$(basename "$configured_shell")"
+  if [[ "$current_shell" == zsh ]]; then
+    say "$ICON_OK Zsh is already the default shell."
+    return
+  fi
+  if [[ "$SET_DEFAULT_SHELL" == false && "$ASSUME_YES" == false ]]; then
+    read -r -p "Make Zsh the default login shell? [y/N] " answer
+    [[ "$answer" =~ ^[Yy]$ ]] || {
+      say "$ICON_WARN Default shell unchanged ($current_shell). Start Zsh with: exec zsh"
+      return
+    }
+    SET_DEFAULT_SHELL=true
+  fi
+  if [[ "$SET_DEFAULT_SHELL" == true ]]; then
+    if [[ "$DRY_RUN" == true ]]; then
+      say "$ICON_PREVIEW would run: chsh -s $zsh_path"
+    elif chsh -s "$zsh_path"; then
+      SHELL_CHANGED=true
+      say "$ICON_OK Zsh is now the default login shell."
+    else
+      say "$ICON_FAIL Could not change the default shell to Zsh; installation will continue with $current_shell."
+      say "  Check your password and shell-change permissions, then run: chsh -s $zsh_path"
+    fi
+  else
+    say "$ICON_WARN Default shell unchanged ($current_shell). Start Zsh with: exec zsh"
+  fi
+}
+
 clone_if_missing() {
   local repository="$1"
   local destination="$2"
@@ -376,6 +446,14 @@ install_shell_dependencies() {
 }
 
 install_tmux_dependencies() {
+  if ! command -v tmux >/dev/null 2>&1; then
+    if [[ "$DRY_RUN" == true ]]; then
+      say "$ICON_PREVIEW TPM plugin installation will run after tmux is available"
+    else
+      die "Cannot install TPM plugins because tmux is unavailable"
+    fi
+    return
+  fi
   if [[ ! -d "$HOME/.tmux/plugins/tpm" && "$DRY_RUN" == false ]]; then
     : > "$STATE_DIR/created-tpm"
   fi
@@ -592,6 +670,7 @@ parse_args() {
       --minimal) ;;
       --with-java) WITH_JAVA=true ;;
       --with-cloud-tools) WITH_CLOUD_TOOLS=true ;;
+      --set-default-shell) SET_DEFAULT_SHELL=true ;;
       --java-version)
         [[ $# -gt 1 ]] || die "--java-version requires a value"
         JAVA_VERSION="$2"
@@ -618,6 +697,7 @@ load_enabled_features() {
 main() {
   parse_args "$@"
   load_enabled_features
+  load_homebrew_environment
   case "$COMMAND" in
     status) status; return ;;
     doctor) doctor; return ;;
@@ -638,10 +718,12 @@ main() {
   else
     install_ubuntu_packages
   fi
-    install_cloud_tools
+  ensure_tmux_available
+  install_cloud_tools
   install_shell_dependencies
   install_configuration
   install_tmux_dependencies
+  configure_default_shell
   write_state
   say ""
   say "$ICON_OK Installation summary"
@@ -655,6 +737,11 @@ main() {
   fi
   customization_summary
   say "  Version: $VERSION"
+  if [[ "$SHELL_CHANGED" == true && "$DRY_RUN" == false && -t 0 && -t 1 ]]; then
+    say ""
+    say "$ICON_OK Starting Zsh and loading the updated configuration..."
+    exec zsh -l
+  fi
 }
 
 main "$@"
