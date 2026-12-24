@@ -25,7 +25,18 @@ reserved for compatibility and does not enable optional features.
 ```
 
 macOS uses the Homebrew Temurin cask. Ubuntu uses the matching OpenJDK apt
-package. Java is not installed unless requested.
+package. `--java-version VERSION` also enables Java installation, so
+`./install.sh --java-version 25` is equivalent to selecting Java and version
+25. If the requested Ubuntu package is not available in the configured apt
+repositories, installation stops with an explicit error.
+
+The installer bootstraps Homebrew on macOS when it is missing. Ubuntu/WSL
+requires `apt-get` and `sudo` unless the installer is run as root; missing
+package-manager prerequisites are reported before installation starts.
+
+`JAVA_HOME` is configured by `shell/optional/java.zsh` for new Zsh sessions and
+after `source ~/.zshrc`. Installing or updating to another version does not
+remove older JDKs; the persisted selected version determines `JAVA_HOME`.
 
 ## Optional cloud tools
 
@@ -56,8 +67,10 @@ interactive shell change, the installer starts `zsh -l` so the current
 terminal loads the updated configuration.
 
 If `chsh` cannot authenticate, the installation continues and reports the
-failure. A passwordless test container cannot complete this step; package
-installation and doctor verification are independent of it.
+failure. On Ubuntu, the installer may retry the explicitly requested account
+change through `sudo` and verifies the account database before starting Zsh.
+A passwordless test container can therefore test this path when `sudo` is
+available; package installation and doctor verification are independent of it.
 
 ## Unsupported feature flags
 

@@ -15,3 +15,7 @@
 - Added explicit default-Zsh setup with immediate interactive shell handoff.
 - Fixed Ubuntu package installation so apt cannot consume the remaining manifest entries.
 - Fixed Ubuntu detection overwriting the repository setup version in summaries and state.
+- Made `--java-version` enable Java, persist the selected version, and configure `JAVA_HOME`.
+- Made `JAVA_HOME` follow the Java version selected by the latest install or update.
+- Refreshed Zsh's command cache so `JAVA_HOME` works immediately after Java installation.
+- Added explicit Homebrew, apt, and sudo prerequisite checks before installation.

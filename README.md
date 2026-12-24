@@ -62,11 +62,18 @@ current shell with `exec zsh -l` so removed aliases and functions are cleared.
 
 ## ✨ Optional features
 
-Install Java:
+Install Java (version selection also enables Java installation):
 
 ```bash
 ./install.sh --with-java --java-version 21
+./install.sh --java-version 25
 ```
+
+`JAVA_HOME` is configured automatically for new Zsh sessions and after
+running `source ~/.zshrc`. The current parent shell cannot be changed by a
+child installer process; use `exec zsh -l` to reload it immediately.
+When changing Java versions, older JDKs remain installed, but `JAVA_HOME`
+points to the version selected by the latest install or update.
 
 Install Kubernetes CLI and Azure CLI:
 
@@ -88,7 +95,7 @@ The installer commands are:
 | `--yes` | Skips confirmation prompts |
 | `--set-default-shell` | Explicitly selects Zsh as the default login shell |
 | `--with-java` | Installs the optional Java SDK |
-| `--java-version VERSION` | Selects the Java version; default is 21 |
+| `--java-version VERSION` | Selects and installs Java; default is 21 |
 | `--with-cloud-tools` | Installs `kubectl` and Azure CLI |
 | `status` | Shows setup version, repository, state, and managed paths |
 | `doctor` | Verifies required tools and reports optional tools |

@@ -68,6 +68,7 @@ Java is an implemented optional feature:
 ```bash
 ./install.sh --with-java
 ./install.sh --with-java --java-version 21
+./install.sh --java-version 25
 ```
 
 Cloud tools can be installed together:
@@ -229,6 +230,21 @@ Aliases and conditional functions are evaluated whenever Zsh starts or
 ```zsh
 source ~/.zshrc
 ```
+
+## fzf completion
+
+The installer loads fzf's official Zsh integration when available. Use
+`**<TAB>` for context-sensitive fuzzy completion:
+
+```zsh
+cd **<TAB>
+vim **<TAB>
+kill -9 **<TAB>
+```
+
+`Ctrl-R` opens fuzzy history search. `ps **<TAB>` intentionally performs file
+completion because `ps` does not request process completion; use `ps -ef | fzf`
+to interactively filter the process list.
 
 ## Configuration locations
 

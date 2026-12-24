@@ -42,11 +42,21 @@ If cloning fails, check:
 
 Some Ubuntu/Debian fzf packages make `fzf --zsh` reference
 `/usr/share/doc/fzf/examples/key-bindings.zsh` even when that file is not
-installed. The managed `shell/plugins.zsh` checks the available package and
-Homebrew locations directly. If those files are unavailable, it uses a
-built-in fzf history widget. It also configures fzf directly instead of
-loading Oh My Zsh's duplicate `fzf` plugin, which avoids the Debian helper
-path issue.
+installed. The managed `shell/plugins.zsh` prefers the official
+`fzf --zsh` integration, which enables both key bindings and `**<TAB>` fuzzy
+completion. It falls back to the available package and Homebrew locations,
+then uses a built-in history widget if no integration files are available.
+
+The `**<TAB>` completion is context-sensitive. For example:
+
+```zsh
+cd **<TAB>          # fuzzy-select directories
+vim **<TAB>         # fuzzy-select files
+kill -9 **<TAB>     # fuzzy-select processes
+```
+
+`ps **<TAB>` is not a process selector; `ps` receives filename completion.
+Use `ps aux`, `ps -ef`, or `ps -ef | fzf` to browse processes.
 
 After manually installing an optional tool, open a new shell or run:
 
@@ -71,3 +81,13 @@ exec zsh -l
 ```
 
 Do not run `source ~/.zshrc` from Bash because the file contains Zsh syntax.
+If Java was installed while Zsh was already running, sourcing the managed
+configuration refreshes Zsh's command cache before calculating `JAVA_HOME`.
+
+On Ubuntu, verify the result with:
+
+```bash
+getent passwd "$USER" | cut -d: -f7
+```
+
+It should print `/usr/bin/zsh` (or the installed Zsh path).
